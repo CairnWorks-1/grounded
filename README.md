@@ -26,13 +26,16 @@ node bin/grounded.js report GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH
 # 2. Re-check every figure against the saved API responses
 node bin/grounded.js verify reports/ETCHY-GM8Eys/report.json
 
-# 3. The web UI: paste any mint address
+# 3. Later: what changed since an earlier verified report? (here, the bundled sample)
+node bin/grounded.js diff docs/examples/ETCHY/report.json reports/ETCHY-GM8Eys/report.json
+
+# 4. The web UI: paste any mint address
 node bin/grounded.js serve          # then open http://localhost:8787
 
-# 4. Screen today's trending (or newest) Solana pools
+# 5. Screen today's trending (or newest) Solana pools
 node bin/grounded.js scan --list trending --limit 8 --out reports/scan.html
 
-# 5. Tests (offline, against real recorded API responses)
+# 6. Tests (offline, against real recorded API responses)
 npm test
 ```
 
@@ -82,6 +85,7 @@ Then ask, for example: *"Use grounded to check GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9
 | `token_report` | Full cited report for one mint (Markdown, every figure tagged `[F#·S#]`), and saves a verifiable bundle |
 | `screen_pools` | Screens trending or newest Solana pools |
 | `explain_fact` | Traces one figure to its API request, fetch time, SHA-256 and JSON Pointer, or to its formula and inputs |
+| `compare_reports` | Verifies two bundles of the same token and lists what changed, with citations from each |
 | `verify_report` | Re-checks a saved bundle offline |
 
 The server's instructions tell the model to use only figures from tool output, keep their tags, and not turn signals into buy or sell advice. `node scripts/mcp-demo.mjs` drives the server over stdio exactly as a client would.
@@ -119,6 +123,7 @@ Every on-chain figure is a cited fact like any other, so the Solana RPC response
 - **Derived facts.** Ratios, sums, ages and drawdowns name a formula from a small fixed registry (`ratioPct`, `sum`, `ageDays`, `drawdownPct` and so on) and the facts they were computed from.
 - **Verification.** `grounded verify` re-hashes every saved response, resolves every pointer, compares raw values, and recomputes every formula from its verified inputs. Any edit to a number, a formula result or the evidence fails verification and names the fact.
 - **Signals** cite the facts behind them and print the rule that raised them.
+- **Snapshots you can compare.** `grounded diff old/report.json new/report.json` verifies both bundles, then shows how each key figure and signal moved, so a token can be tracked over time without trusting anyone's screenshots.
 
 ![Claims ledger opened at a derived figure](docs/screenshots/ledger.png)
 
@@ -146,12 +151,13 @@ Signals are mechanical checks, not judgments or advice. Thresholds live in `RULE
 ## Project layout
 
 ```
-bin/grounded.js        CLI (report, scan, verify, serve, mcp)
+bin/grounded.js        CLI (report, scan, verify, diff, serve, mcp)
 src/fetcher.js         HTTP client: disk cache, rate limiter, 429 backoff, receipts
 src/ledger.js          claims ledger, JSON Pointer, formula registry, verification
 src/analyze.js         the dossier and its signals
 src/solana.js          mint parsing and Token-2022 extension notes
 src/scan.js            trending and new pool screen
+src/diff.js            compare two verified bundles
 src/render/            HTML, Markdown and terminal renderers
 src/serve.js           local web UI (node:http)
 src/mcp.js             MCP server over stdio
@@ -163,7 +169,7 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 33 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling and the screen.
+`npm test` runs 36 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, and report comparison.
 
 ## Limitations
 

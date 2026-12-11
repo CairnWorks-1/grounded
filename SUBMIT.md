@@ -58,7 +58,7 @@ If you pick a different repository name, update the clone URL in `README.md`, th
 
 ## 4. Upload the video
 
-- File: `video/grounded-demo.mp4` (about 2 minutes 15 seconds, 1920×1080, captioned, no audio). It is kept out of git on purpose; upload the local file.
+- File: `video/grounded-demo.mp4` (about 2 minutes 25 seconds, 1920×1080, captioned, no audio). It is kept out of git on purpose; upload the local file.
 - YouTube, signed in to a Cairn Works channel: visibility **Unlisted** or **Public** (both are "viewable by anyone with the link").
 - Title: `Grounded: cited due diligence for long-tail Solana tokens (Long Tail hackathon)`
 - Description: the one-line pitch from SUBMISSION.md, the GitHub link, and "Powered by CoinGecko API. On-chain data provided by GeckoTerminal. Research tool, not financial advice."

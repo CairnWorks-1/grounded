@@ -8,6 +8,7 @@ import { scanPools } from './scan.js';
 import { renderMarkdown, renderScanMarkdown } from './render/markdown.js';
 import { writeBundle, verifyBundle } from './bundle.js';
 import { fmtValue } from './format.js';
+import { diffBundles, renderDiffMarkdown } from './diff.js';
 
 export const SERVER_INFO = { name: 'grounded', version: '0.1.0' };
 
@@ -28,6 +29,11 @@ export const TOOLS = [
     name: 'explain_fact',
     description: 'Show exactly where a figure from an earlier token_report came from: the API request, fetch time, response SHA-256 and JSON Pointer, or for derived figures the formula and each input.',
     inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'mint address used in token_report' }, fact_id: { type: 'string', description: 'e.g. F12' } }, required: ['address', 'fact_id'] },
+  },
+  {
+    name: 'compare_reports',
+    description: 'Compare two saved report bundles of the same token (older and newer report.json): verifies both, then lists how each key figure and signal changed, with citation tags from each bundle.',
+    inputSchema: { type: 'object', properties: { old_path: { type: 'string' }, new_path: { type: 'string' } }, required: ['old_path', 'new_path'] },
   },
   {
     name: 'verify_report',
@@ -65,6 +71,7 @@ export function createHandler(fetcher, { reportsDir = join(process.cwd(), 'repor
       if (!d) throw new Error('Run token_report for this address first.');
       return explain(d, String(args.fact_id || '').trim().toUpperCase());
     }
+    if (name === 'compare_reports') return renderDiffMarkdown(diffBundles(args.old_path, args.new_path));
     if (name === 'verify_report') {
       const v = verifyBundle(args.path);
       return v.ok ? `Verified: ${v.checked}/${v.total} facts match ${v.receipts} saved API responses (SHA-256, JSON Pointers and formulas).` : `Verification FAILED (${v.problems.length} problems):\n${v.problems.slice(0, 20).join('\n')}`;

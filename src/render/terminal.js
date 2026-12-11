@@ -49,3 +49,24 @@ export function renderScanTerminal(s) {
   out.push('', C.dim(`Sources: ${L.receipts.map((r) => `${r.id} ${r.label}`).join(' · ')}`));
   return out.join('\n');
 }
+
+export function renderDiffTerminal(d, changeText) {
+  const tag = (f, s) => (f ? `${fmtValue(f)} ${C.cyan(`[${f.id}·${s}]`)}` : C.dim('n/a'));
+  const plain = (f, s) => (f ? `${fmtValue(f)} [${f.id}·${s}]` : 'n/a');
+  const cell = (f, s, n) => tag(f, s) + ' '.repeat(Math.max(1, n - plain(f, s).length));
+  const out = [];
+  const ok = d.verified.old && d.verified.new;
+  out.push(`${C.bold('Grounded diff')} · ${C.bold(d.token.name || '?')} (${d.token.symbol || '?'})  ${C.dim(d.address)}`);
+  out.push(`${C.dim(`${d.oldAsOf} → ${d.newAsOf} (${d.hours.toFixed(1)} hours)`)} · ${ok ? C.green(C.bold('both bundles VERIFIED')) : C.red(C.bold('VERIFICATION FAILED'))} ${C.dim(`(${d.verified.oldChecked} + ${d.verified.newChecked} facts)`)}`);
+  out.push('', C.dim(` ${pad('FIGURE', 40)}${pad('BEFORE', 26)}${pad('AFTER', 26)}CHANGE`));
+  for (const r of d.figures) {
+    const ch = changeText(r);
+    const big = r.changed === true || (r.changePct !== undefined && r.changePct !== null && Math.abs(r.changePct) >= 20) || (r.changePoints !== undefined && Math.abs(r.changePoints) >= 5);
+    out.push(` ${pad(r.label.replace(' (token-level)', '').replace(' (on-chain owner)', ''), 40)}${cell(r.old, r.oldSource, 26)}${cell(r.new, r.newSource, 26)}${big ? C.yellow(C.bold(ch)) : ch}`);
+  }
+  out.push('', C.bold('SIGNAL CHANGES'));
+  if (!d.signals.length) out.push(C.dim(' no signal changed level'));
+  for (const s of d.signals) out.push(` ${pad(s.title, 30)} ${s.old || 'none'} → ${C.bold(s.new || 'none')}`);
+  if (!ok) for (const p of [...d.verified.oldProblems, ...d.verified.newProblems].slice(0, 10)) out.push(C.red(` ✗ ${p}`));
+  return out.join('\n');
+}

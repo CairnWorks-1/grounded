@@ -4,7 +4,8 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative, basename } from 'node:path';
 import { createFetcher, buildDossier, scanPools } from '../src/index.js';
 import { writeBundle, verifyBundle } from '../src/bundle.js';
-import { renderTerminal, renderScanTerminal, C } from '../src/render/terminal.js';
+import { renderTerminal, renderScanTerminal, renderDiffTerminal, C } from '../src/render/terminal.js';
+import { diffBundles, changeText } from '../src/diff.js';
 import { renderScanHtml } from '../src/render/scan-html.js';
 import { renderScanMarkdown } from '../src/render/markdown.js';
 import { startServer } from '../src/serve.js';
@@ -17,6 +18,7 @@ Usage
   grounded scan [--list trending|new] [--limit N] [--out FILE.html|FILE.md]
                                            screen trending or newest Solana pools
   grounded verify <report.json>            re-check every figure against the saved API responses
+  grounded diff <old.json> <new.json>      what changed between two verified reports of one token
   grounded serve [--port 8787]             local web UI
   grounded mcp                             MCP server on stdio (for Claude Desktop / Claude Code)
 
@@ -89,6 +91,13 @@ async function main() {
       for (const p of v.problems.slice(0, 30)) console.log(`  ${C.red('✗')} ${p}`);
       process.exitCode = 1;
     }
+    return;
+  }
+  if (cmd === 'diff') {
+    if (!args._[2]) throw new Error('usage: grounded diff <old report.json> <new report.json>');
+    const d = diffBundles(args._[1], args._[2]);
+    console.log(renderDiffTerminal(d, changeText));
+    if (!d.verified.old || !d.verified.new) process.exitCode = 1;
     return;
   }
   if (cmd === 'serve') {

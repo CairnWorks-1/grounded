@@ -42,6 +42,7 @@ const sedExpr = `s/"${fdv.raw}"/"${forged}"/g`;
 execFileSync('sed', ['-i', sedExpr, join(ROOT, tampered)]);
 runs.sed = { display: `sed -i '${sedExpr}' ${tampered}`, out: '' };
 capture('tamper', `node bin/grounded.js verify ${tampered}`, node, ['bin/grounded.js', 'verify', tampered]);
+capture('diff', `node bin/grounded.js diff docs/examples/ETCHY/report.json ${reportJson}`, node, ['bin/grounded.js', 'diff', 'docs/examples/ETCHY/report.json', reportJson]);
 capture('mcp', `node scripts/mcp-demo.mjs ${HERO}`, node, ['scripts/mcp-demo.mjs', HERO]);
 capture('tests', 'npm test 2>&1 | tail -9', 'bash', ['-c', 'npm test 2>&1 | tail -9']);
 
@@ -226,6 +227,12 @@ await termScene([
   { run: 'sed', hold: 0.6 },
   { run: 'tamper', hold: 1 },
   { caption: 'Verification fails and names the fact. A figure cannot be invented or edited without it showing.', hold: 5 },
+]);
+
+await termScene([
+  { caption: 'Because snapshots are verifiable, you can track a token over time. diff compares an earlier report with today\u2019s.' },
+  { run: 'diff', hold: 4.5 },
+  { caption: 'Both bundles are verified first, and every before and after figure keeps its citation.', hold: 4 },
 ]);
 
 await navigate(`http://127.0.0.1:${UI_PORT}/report?address=${HERO}`);

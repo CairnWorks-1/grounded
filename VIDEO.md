@@ -1,6 +1,6 @@
 # Demo video
 
-`video/grounded-demo.mp4`: about 2 minutes 15 seconds, 1920×1080, captioned, no audio. The file is not in git; upload it to YouTube (see SUBMIT.md).
+`video/grounded-demo.mp4`: about 2 minutes 25 seconds, 1920×1080, captioned, no audio. The file is not in git; upload it to YouTube (see SUBMIT.md).
 
 ## How it was made
 
@@ -22,6 +22,7 @@ Figures in the video come from CoinGecko's live on-chain API and Solana RPC at r
 | 2 | Problem card | (card text: a token page shows numbers, rarely where each came from or whether the chain agrees) |
 | 3 | `report` on Etchy (ETCHY), live, no key | Paste a Solana mint address. No API key is needed: this run uses the keyless public API. / Five API calls: four to CoinGecko on-chain endpoints, one to the token's mint account on Solana. / Every figure carries a tag: its fact ID and the API response (S1 to S5) it came from. / Signals are mechanical checks against published thresholds. Here: thin liquidity, concentrated holders. |
 | 4 | `verify`, then forge the FDV with `sed`, then `verify` again | The report bundle keeps every API response byte for byte. verify re-checks the whole report offline. / Now forge one number: change the FDV in a copy of the report. / Verification fails and names the fact. A figure cannot be invented or edited without it showing. |
+| 4b | `diff` of the bundled 11 Dec sample against the report just made | Because snapshots are verifiable, you can track a token over time. diff compares an earlier report with today's. / Both bundles are verified first, and every before and after figure keeps its citation. |
 | 5 | Web report for ETCHY: signals, market, holders, mint account, a click on a citation chip, sources | The same report as a web page (grounded serve) or a self-contained HTML file to share. / Signals first, each with its figures, citation chips and the exact rule that raised it. / Market and liquidity: depth against valuation, pool spread, volume against depth. / Holder concentration from CoinGecko token info, with the top-10 share and the developer wallet. / On Solana: mint and freeze authority read from the mint account, and cross-checked against CoinGecko. / Click any citation chip... / ...and the claims ledger opens at that fact: its formula and inputs, each traced to a source and JSON Pointer. / Sources: each request, when it was fetched, and the SHA-256 of the saved response. |
 | 6 | Web report for PayPal USD (PYUSD) | Token-2022 powers show up too. PayPal USD, a regulated stablecoin, carries several. / Permanent delegate, transfer hook, live mint and freeze authorities: read straight from the chain. / Grounded shows who holds which powers. Whether that is acceptable is the reader's call. |
 | 7 | Screen of trending Solana pools | Screen: today's trending Solana pools, each checked for holders, liquidity and on-chain authorities. / Every cell is cited, so the screen is as checkable as a full report. |
