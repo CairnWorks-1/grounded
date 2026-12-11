@@ -94,7 +94,7 @@ export function renderHtml(d, { title, verifyHint = true } = {}) {
   const ledgerRows = L.facts.map((f) => `<tr id="${f.id}"><td class="mono"><b>${f.id}</b></td><td>${esc(f.label)}</td><td class="mono">${esc(fmtValue(f))}</td><td class="mono">${f.kind === 'cited' ? `<a href="#${f.source}">${f.source}</a> ${esc(f.pointer)}` : `${esc(f.formula)}(${f.inputs.map((i) => `<a href="#${i}">${i}</a>`).join(', ')}${f.constants?.length ? `; ${esc(f.constants.join(', '))}` : ''})`}</td></tr>`).join('');
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title || `${name} (${sym}) · Grounded report`)}</title><style>${CSS}</style></head><body>
+<title>${esc(title || `${name} (${sym}) · Grounded report`)}</title><link rel="icon" href="data:,"><style>${CSS}</style></head><body>
 <div class="kicker">Grounded · Solana token due-diligence report</div>
 <header>${d.imageUrl ? `<img src="${esc(d.imageUrl)}" alt="">` : ''}<div><h1>${esc(name)} <span style="color:var(--muted)">${esc(sym)}</span></h1></div></header>
 <div class="meta">mint <b>${esc(d.address)}</b><br>as of <b>${esc(d.asOf)}</b> · on-chain data: <b>${esc(d.source)}</b> + <b>Solana RPC</b> · ${L.facts.length} facts from ${L.receipts.length} API responses<br>${ATTR}${d.token.categories.length ? `<br>categories: ${d.token.categories.map((f) => `${esc(f.value)}${cite(f)}`).join(', ')}` : ''}</div>
