@@ -1,0 +1,15 @@
+{
+  "name": "grounded-solana",
+  "version": "0.1.0",
+  "description": "Cited due-diligence reports for long-tail Solana tokens: every figure traced to the CoinGecko on-chain or Solana RPC response it came from.",
+  "type": "module",
+  "bin": { "grounded": "bin/grounded.js" },
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/grounded.js serve",
+    "mcp": "node bin/grounded.js mcp"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["coingecko", "geckoterminal", "solana", "due-diligence", "mcp"],
+  "license": "MIT"
+}

@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Grounded CLI: cited due-diligence reports for long-tail Solana tokens.
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname, relative } from 'node:path';
+import { createFetcher, buildDossier, scanPools } from '../src/index.js';
+import { writeBundle, verifyBundle } from '../src/bundle.js';
+import { renderTerminal, renderScanTerminal, C } from '../src/render/terminal.js';
+import { renderScanHtml } from '../src/render/scan-html.js';
+import { renderScanMarkdown } from '../src/render/markdown.js';
+import { startServer } from '../src/serve.js';
+import { runStdio } from '../src/mcp.js';
+
+const HELP = `grounded: cited due-diligence reports for long-tail Solana tokens (CoinGecko on-chain data + Solana RPC)
+
+Usage
+  grounded report <mint> [--out DIR]       build a report bundle (HTML, Markdown, JSON, raw evidence)
+  grounded scan [--list trending|new] [--limit N] [--out FILE.html|FILE.md]
+                                           screen trending or newest Solana pools
+  grounded verify <report.json>            re-check every figure against the saved API responses
+  grounded serve [--port 8787]             local web UI
+  grounded mcp                             MCP server on stdio (for Claude Desktop / Claude Code)
+
+Options
+  --fresh      ignore the cache          --offline   use only cached responses (replay)
+  --quiet      no request log
+
+Environment (all optional; see .env.example)
+  COINGECKO_PRO_API_KEY   use pro-api.coingecko.com (e.g. the hackathon Analyst key)
+  COINGECKO_DEMO_API_KEY  use api.coingecko.com with a free Demo key
+  (neither)               use the keyless public GeckoTerminal API
+  SOLANA_RPC_URL          Solana RPC endpoint (default: the public mainnet-beta endpoint)
+  GROUNDED_CACHE_DIR      cache folder (default ./.grounded-cache)`;
+
+function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const [k, v] = a.slice(2).split('=');
+      if (v !== undefined) args[k] = v;
+      else if (argv[i + 1] && !argv[i + 1].startsWith('--') && ['out', 'list', 'limit', 'port'].includes(k)) args[k] = argv[++i];
+      else args[k] = true;
+    } else args._.push(a);
+  }
+  return args;
+}
+
+const rel = (p) => relative(process.cwd(), p) || '.';
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const cmd = args._[0];
+  const mode = args.offline ? 'offline' : args.fresh ? 'fresh' : 'normal';
+  const quiet = args.quiet || cmd === 'mcp';
+  const fetcher = createFetcher({ mode, log: quiet ? () => {} : (m) => process.stderr.write(`${C.dim(`  · ${m}`)}\n`) });
+
+  if (!cmd || args.help || cmd === 'help') return console.log(HELP);
+
+  if (cmd === 'report') {
+    if (!args._[1]) throw new Error('usage: grounded report <mint address>');
+    const d = await buildDossier(args._[1], fetcher);
+    const out = args.out || join('reports', `${(d.token.symbol?.value || 'token').replace(/[^A-Za-z0-9_-]/g, '')}-${d.address.slice(0, 6)}`);
+    const files = writeBundle(d, out, fetcher);
+    console.log(renderTerminal(d));
+    console.log(`\n${C.bold('Wrote')} ${rel(files.html)}  (+ report.md, report.json, evidence/)`);
+    console.log(`${C.bold('Check it')}  grounded verify ${rel(files.json)}`);
+    return;
+  }
+  if (cmd === 'scan') {
+    const s = await scanPools(fetcher, { list: args.list || 'trending', limit: args.limit || 8 });
+    console.log(renderScanTerminal(s));
+    if (args.out) {
+      mkdirSync(dirname(args.out), { recursive: true });
+      writeFileSync(args.out, args.out.endsWith('.md') ? renderScanMarkdown(s) : renderScanHtml(s));
+      console.log(`\n${C.bold('Wrote')} ${rel(args.out)}`);
+    }
+    return;
+  }
+  if (cmd === 'verify') {
+    if (!args._[1]) throw new Error('usage: grounded verify <report.json>');
+    const v = verifyBundle(args._[1]);
+    if (v.ok) {
+      console.log(`${C.green(C.bold('VERIFIED'))}  ${v.checked}/${v.total} facts match ${v.receipts} saved API responses`);
+      console.log(C.dim('  every SHA-256 matched, every JSON Pointer resolved to the reported value, every formula recomputed'));
+    } else {
+      console.log(`${C.red(C.bold('FAILED'))}  ${v.problems.length} problem(s):`);
+      for (const p of v.problems.slice(0, 30)) console.log(`  ${C.red('✗')} ${p}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (cmd === 'serve') {
+    const port = Number(args.port || process.env.PORT || 8787);
+    await startServer(fetcher, { port });
+    console.log(`Grounded is running at http://localhost:${port}  (data source: ${fetcher.source.name})`);
+    return;
+  }
+  if (cmd === 'mcp') return runStdio(fetcher);
+  throw new Error(`unknown command "${cmd}". Run grounded --help`);
+}
+
+main().catch((e) => {
+  console.error(`${C.red('error:')} ${e.message}`);
+  process.exitCode = 1;
+});
