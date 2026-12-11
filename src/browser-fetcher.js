@@ -58,7 +58,18 @@ export class BrowserFetcher {
     for (let attempt = 0; ; attempt++) {
       await this.take(limiterKey, perMinute);
       this.log(`${method} ${shownUrl.replace(/^https:\/\//, '')}`);
-      const res = await this.fetchImpl(url, { method, headers: { accept: 'application/json', ...headers }, body });
+      let res;
+      try {
+        res = await this.fetchImpl(url, { method, headers: { accept: 'application/json', ...headers }, body });
+      } catch (e) {
+        // A rate-limit (429) reply without CORS headers reaches the page as a bare network error.
+        if (attempt >= 4) throw new Error(`${e.message} (${shownUrl}); the free API may be rate limiting, try again in a minute`);
+        this.stats.retries++;
+        const waitMs = 2500 * 2 ** (attempt + 1);
+        this.log(`request blocked (likely rate limited); retrying in ${waitMs / 1000} s`);
+        await this.sleep(waitMs);
+        continue;
+      }
       this.stats.network++;
       const text = await res.text();
       if (res.status === 429 && attempt < 4) {

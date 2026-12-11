@@ -60,3 +60,13 @@ test('static server serves the web app and source, but never dotfiles', async ()
     server.close();
   }
 });
+
+test('a bare network error (429 without CORS headers) is retried with backoff', async () => {
+  let n = 0;
+  const inner = fakeFetch();
+  const flaky = async (url, opts) => { if (++n <= 2) throw new TypeError('Failed to fetch'); return inner(url, opts); };
+  const f = new BrowserFetcher({ fetchImpl: flaky, now: () => Date.parse(AS_OF), sleep: async () => {} });
+  const r = await f.onchain(`/networks/solana/tokens/${MINT}/info`, { label: 'info' });
+  assert.equal(r.json.data.attributes.symbol, 'TWO');
+  assert.equal(f.stats.retries, 2);
+});
