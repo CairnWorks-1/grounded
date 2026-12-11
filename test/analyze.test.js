@@ -143,3 +143,12 @@ test('the summary uses only ledger facts for its figures', async () => {
   }
   assert.match(renderMarkdown(d), /## In brief\n\nTwoStrangers \(TWO\) trades at \$[\d.]+ \[F3·S2\]/);
 });
+
+test('market cap above FDV is raised as a data mismatch', async () => {
+  const token = JSON.parse(fixture('token.json'));
+  token.data.attributes.market_cap_usd = String(Number(token.data.attributes.fdv_usd) * 3);
+  const d = await buildDossier(MINT, testFetcher({ overrides: { token: JSON.stringify(token) } }), { asOf: AS_OF });
+  const s = d.signals.find((x) => x.title === 'Data mismatch: market cap above FDV');
+  assert.equal(s.level, 'watch');
+  assert.ok(Math.abs(d.ledger.fact(s.facts[0]).value - 3) < 1e-9);
+});

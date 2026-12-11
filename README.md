@@ -126,7 +126,7 @@ Every on-chain figure is a cited fact like any other, so the Solana RPC response
 - **Derived facts.** Ratios, sums, ages and drawdowns name a formula from a small fixed registry (`ratioPct`, `sum`, `ageDays`, `drawdownPct` and so on) and the facts they were computed from.
 - **Verification.** `grounded verify` re-hashes every saved response, resolves every pointer, compares raw values, and recomputes every formula from its verified inputs. Any edit to a number, a formula result or the evidence fails verification and names the fact.
 - **Signals** cite the facts behind them and print the rule that raised them.
-- **Reproducible.** `grounded rebuild` replays the saved responses through the same analysis code, offline, and checks that every fact and signal comes out identical. A report is a pure function of its evidence.
+- **Reproducible.** `grounded rebuild` replays the saved responses through the same analysis code, offline, and checks that every fact and signal comes out identical. A report is a pure function of its evidence. (Rebuild runs today's code, so a bundle made by another version of Grounded may not rebuild identically; `verify` does not depend on the version.)
 - **In brief.** The plain-language summary at the top of each report is assembled from ledger facts only, so each figure in it keeps its citation.
 - **Snapshots you can compare.** `grounded diff old/report.json new/report.json` verifies both bundles, then shows how each key figure and signal moved, so a token can be tracked over time without trusting anyone's screenshots.
 
@@ -143,7 +143,7 @@ Signals are mechanical checks, not judgments or advice. Thresholds live in `RULE
 | Developer holding | The deployer wallet holds over 5% |
 | Mint authority / Freeze authority | Still set on-chain (flag) |
 | Token-2022 extension | Permanent delegate, pausable or non-transferable (flag); transfer fee, transfer hook, default-frozen accounts, mint close authority (watch) |
-| Data mismatch | CoinGecko's authority flag disagrees with the mint account |
+| Data mismatch | CoinGecko's authority flag disagrees with the mint account, or market cap exceeds FDV |
 | Honeypot | CoinGecko marks the token as a likely honeypot |
 | Single-pool dependence | Over 90% of listed liquidity sits in one pool |
 | Price disagreement | Pools with at least $10K liquidity, where the token is the base asset, quote prices more than 5% apart |
@@ -174,7 +174,7 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 38 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison and offline rebuilds.
+`npm test` runs 39 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison and offline rebuilds.
 
 ## Limitations
 

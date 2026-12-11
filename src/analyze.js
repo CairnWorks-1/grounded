@@ -221,6 +221,10 @@ export async function buildDossier(address, fetcher, { asOf } = {}) {
       if (chain[k] && chain[k].value === false) sig('watch', `Data mismatch: ${label} authority`, `CoinGecko's ${label}-authority flag disagrees with the mint account read just now. Trust the chain; the index may lag.`, [chain[k]], 'cross-check CoinGecko vs Solana RPC');
     }
   }
+  if (mcap && fdv && mcap.value > fdv.value * 1.01) {
+    const ratio = ledger.derive('Market cap ÷ FDV', 'ratio', [mcap, fdv], { unit: 'x' });
+    sig('watch', 'Data mismatch: market cap above FDV', 'Market cap should never exceed the fully diluted valuation of one supply. CoinGecko\'s market cap may count supply on other chains; read both with care.', [ratio, mcap, fdv], 'market cap > 1.01 × FDV');
+  }
   if (honeypot && honeypot.value === 'yes') sig('flag', 'Honeypot', 'CoinGecko marks this token as a likely honeypot (buys work, sells fail).', [honeypot], 'CoinGecko is_honeypot = yes');
   if (topShare && topShare.value > RULES.poolConcentration.watch) sig('watch', 'Single-pool dependence', 'Almost all liquidity sits in one pool; if it is withdrawn, little remains.', [topShare], `watch > ${RULES.poolConcentration.watch}% in the deepest pool`);
   if (spread && spread.value > RULES.priceSpread.watch) sig('watch', 'Price disagreement', 'Deep pools quote noticeably different prices, a sign of thin or fragmented liquidity.', [spread], `watch > ${RULES.priceSpread.watch}% spread between pools with ≥ $${RULES.minPoolLiquidityUsd.toLocaleString('en-US')} where the token is the base asset`);
