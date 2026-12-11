@@ -6,6 +6,7 @@ const useColor = () => !process.env.NO_COLOR && (process.stdout.isTTY || process
 const paint = (code) => (s) => (useColor() ? `\x1b[${code}m${s}\x1b[0m` : String(s));
 export const C = { bold: paint('1'), dim: paint('2'), red: paint('31'), yellow: paint('33'), green: paint('32'), cyan: paint('36'), inv: paint('7') };
 const LV = { flag: (s) => C.red(C.bold(s)), watch: (s) => C.yellow(C.bold(s)), ok: (s) => C.green(C.bold(s)), info: (s) => C.dim(s) };
+const ATTRIBUTION = 'Powered by CoinGecko API · on-chain data provided by GeckoTerminal · research signals, not financial advice';
 const pad = (s, n) => (String(s).length >= n ? String(s) : String(s) + ' '.repeat(n - String(s).length));
 
 export function renderTerminal(d) {
@@ -30,6 +31,7 @@ export function renderTerminal(d) {
   }
   out.push('', C.bold('SOURCES'));
   for (const r of L.receipts) out.push(` ${C.cyan(r.id)} ${pad(r.label, 28)} ${C.dim(`${r.method} ${r.url.replace(/^https:\/\//, '')}`.slice(0, 110))}${r.fromCache ? C.dim(' (cache)') : ''}`);
+  out.push(C.dim(ATTRIBUTION));
   return out.join('\n');
 }
 
@@ -46,7 +48,7 @@ export function renderScanTerminal(s) {
   }
   out.push('', C.bold('WHAT THE SCREEN SAYS'));
   for (const f of s.findings) out.push(` · ${f.text}`);
-  out.push('', C.dim(`Sources: ${L.receipts.map((r) => `${r.id} ${r.label}`).join(' · ')}`));
+  out.push('', C.dim(`Sources: ${L.receipts.map((r) => `${r.id} ${r.label}`).join(' · ')}`), C.dim(ATTRIBUTION));
   return out.join('\n');
 }
 
@@ -68,5 +70,6 @@ export function renderDiffTerminal(d, changeText) {
   if (!d.signals.length) out.push(C.dim(' no signal changed level'));
   for (const s of d.signals) out.push(` ${pad(s.title, 30)} ${s.old || 'none'} → ${C.bold(s.new || 'none')}`);
   if (!ok) for (const p of [...d.verified.oldProblems, ...d.verified.newProblems].slice(0, 10)) out.push(C.red(` ✗ ${p}`));
+  out.push(C.dim(ATTRIBUTION));
   return out.join('\n');
 }
