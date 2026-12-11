@@ -2,7 +2,7 @@
 // Lets Claude Desktop, Claude Code or any MCP client build cited reports with the user's own LLM:
 // the tool output tags every figure [fact·source], and explain_fact shows where a figure came from.
 import { createInterface } from 'node:readline';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { buildDossier } from './analyze.js';
 import { scanPools } from './scan.js';
 import { renderMarkdown, renderScanMarkdown } from './render/markdown.js';
@@ -45,7 +45,7 @@ export function createHandler(fetcher, { reportsDir = join(process.cwd(), 'repor
     const ind = '  '.repeat(depth);
     if (f.kind === 'cited') {
       const r = d.ledger.receipt(f.source);
-      return `${ind}${f.id} ${f.label} = ${fmtValue(f)} (raw ${JSON.stringify(f.raw)})\n${ind}  from ${r.id}: ${r.method} ${r.url}${r.request ? ` ${JSON.stringify(r.request)}` : ''}\n${ind}  fetched ${r.fetchedAt}, sha256 ${r.sha256}, JSON Pointer ${f.pointer}`;
+      return `${ind}${f.id} ${f.label} = ${fmtValue(f)} (raw ${JSON.stringify(f.raw)})\n${ind}  from ${r.id}: ${r.method} ${r.url}${r.request ? ` ${JSON.stringify(r.request)}` : ''}\n${ind}  JSON Pointer ${f.pointer}\n${ind}  fetched ${r.fetchedAt} · sha256 ${r.sha256}`;
     }
     return `${ind}${f.id} ${f.label} = ${fmtValue(f)}\n${ind}  formula ${f.formula}: ${f.formulaText}${f.constants?.length ? ` (constants ${f.constants.join(', ')})` : ''}\n${f.inputs.slice(0, 12).map((i) => explain(d, i, depth + 1)).join('\n')}${f.inputs.length > 12 ? `\n${ind}  …and ${f.inputs.length - 12} more inputs` : ''}`;
   }
@@ -56,7 +56,8 @@ export function createHandler(fetcher, { reportsDir = join(process.cwd(), 'repor
       recent.set(d.address, d);
       const dir = join(reportsDir, `${(d.token.symbol?.value || 'token').replace(/[^A-Za-z0-9_-]/g, '')}-${d.address.slice(0, 6)}`);
       writeBundle(d, dir, fetcher);
-      return `${renderMarkdown(d)}\n\nSaved bundle: ${join(dir, 'report.html')} (verify with the verify_report tool on ${join(dir, 'report.json')}).`;
+      const shown = (p) => relative(process.cwd(), p) || p;
+      return `${renderMarkdown(d)}\n\nSaved bundle: ${shown(join(dir, 'report.html'))} (verify with the verify_report tool on ${shown(join(dir, 'report.json'))}).`;
     }
     if (name === 'screen_pools') return renderScanMarkdown(await scanPools(fetcher, { list: args.list || 'trending', limit: args.limit || 8 }));
     if (name === 'explain_fact') {

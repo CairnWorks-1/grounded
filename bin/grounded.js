@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Grounded CLI: cited due-diligence reports for long-tail Solana tokens.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname, relative } from 'node:path';
+import { join, dirname, relative, basename } from 'node:path';
 import { createFetcher, buildDossier, scanPools } from '../src/index.js';
 import { writeBundle, verifyBundle } from '../src/bundle.js';
 import { renderTerminal, renderScanTerminal, C } from '../src/render/terminal.js';
@@ -46,6 +46,8 @@ function parseArgs(argv) {
 }
 
 const rel = (p) => relative(process.cwd(), p) || '.';
+// How the user invoked us, so printed hints can be pasted back as they are.
+const SELF = basename(process.argv[1] || '') === 'grounded' ? 'grounded' : `node ${rel(process.argv[1] || 'bin/grounded.js')}`;
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -63,7 +65,7 @@ async function main() {
     const files = writeBundle(d, out, fetcher);
     console.log(renderTerminal(d));
     console.log(`\n${C.bold('Wrote')} ${rel(files.html)}  (+ report.md, report.json, evidence/)`);
-    console.log(`${C.bold('Check it')}  grounded verify ${rel(files.json)}`);
+    console.log(`${C.bold('Check it')}  ${SELF} verify ${rel(files.json)}`);
     return;
   }
   if (cmd === 'scan') {

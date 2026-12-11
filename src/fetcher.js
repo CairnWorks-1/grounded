@@ -116,11 +116,11 @@ export class Fetcher {
       const res = await this.fetchImpl(url, { method, headers: { accept: 'application/json', ...headers }, body });
       this.stats.network++;
       const text = await res.text();
-      if (res.status === 429 && attempt < 3) {
+      if (res.status === 429 && attempt < 4) {
         attempt++;
         this.stats.retries++;
         const ra = Number(res.headers?.get?.('retry-after'));
-        const waitMs = Number.isFinite(ra) && ra > 0 ? ra * 1000 : 2000 * 2 ** attempt;
+        const waitMs = Number.isFinite(ra) && ra > 0 ? ra * 1000 : 2500 * 2 ** attempt; // 5, 10, 20, 40 s
         // Adapt: the server says we are too fast, so space later calls further apart.
         const lim = this.limiter(limiterKey, perMinute);
         lim.interval = Math.min(Math.round(lim.interval * 1.5), 15000);

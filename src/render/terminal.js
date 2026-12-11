@@ -25,7 +25,7 @@ export function renderTerminal(d) {
   }
   const m = d.market, p = d.pools, h = d.holders;
   out.push('', C.bold('KEY FIGURES'));
-  for (const [label, f] of [['Price', m.price], ['FDV', m.fdv], ['Total reserve in pools', m.liq], ['Liquidity / FDV', m.liqFdv], ['24h volume', m.vol24], ['Holders', h.holders], ['Top 10 hold', h.top10], ['Mint authority (chain)', d.chain?.mintAuth], ['Freeze authority (chain)', d.chain?.freezeAuth], ['Token program', d.chain?.program], ['First pool', p.age], ['Drop from window high', d.history?.drawdown]]) {
+  for (const [label, f] of [['Price', m.price], ['FDV', m.fdv], ['Total reserve in pools', m.liq], ['Liquidity / FDV', m.liqFdv], ['24h volume', m.vol24], ['Holders', h.holders], ['Top 10 hold', h.top10], ['Top 10 accounts (chain)', d.chain?.top10Accounts], ['Mint authority (chain)', d.chain?.mintAuth], ['Freeze authority (chain)', d.chain?.freezeAuth], ['Token program', d.chain?.program], ['First pool', p.age], ['Drop from window high', d.history?.drawdown]]) {
     if (f) out.push(` ${pad(label, 26)} ${v(f)}`);
   }
   out.push('', C.bold('SOURCES'));

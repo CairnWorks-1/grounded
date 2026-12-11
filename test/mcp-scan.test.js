@@ -59,6 +59,6 @@ test('scan: one list call, one RPC call for all mints, one info call per token',
   assert.equal(s.findings.length, 5);
   const row = s.rows[0];
   assert.ok(row.liqFdv && row.top10 && row.mintAuth !== undefined);
-  assert.match(renderScanHtml(s), /Data provided by/);
+  assert.match(renderScanHtml(s), /Powered by <a href="https:\/\/www.coingecko.com\/en\/api/);
   await assert.rejects(scanPools(testFetcher(), { list: 'bogus' }), /trending/);
 });

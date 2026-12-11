@@ -3,6 +3,8 @@
 import { fmtValue, fmtPrice, esc, sourceTag, shortAddr, LEVEL_LABEL } from '../format.js';
 import { summarize, RULES } from '../analyze.js';
 
+export const ATTR = '<b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a>';
+
 export const CSS = `
 :root{--paper:#f6f4ee;--card:#fffdf8;--ink:#1c1b17;--muted:#6b675c;--line:#e2ddcf;--cite:#0f5f5c;--flag:#b42318;--watch:#a15c07;--ok:#1f7a4a;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box}html{background:var(--paper)}body{margin:0 auto;max-width:1040px;padding:36px 28px 80px;color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -92,18 +94,18 @@ export function renderHtml(d, { title, verifyHint = true } = {}) {
 <title>${esc(title || `${name} (${sym}) · Grounded report`)}</title><style>${CSS}</style></head><body>
 <div class="kicker">Grounded · Solana token due-diligence report</div>
 <header>${d.imageUrl ? `<img src="${esc(d.imageUrl)}" alt="">` : ''}<div><h1>${esc(name)} <span style="color:var(--muted)">${esc(sym)}</span></h1></div></header>
-<div class="meta">mint <b>${esc(d.address)}</b><br>as of <b>${esc(d.asOf)}</b> · on-chain data: <b>${esc(d.source)}</b> + <b>Solana RPC</b> · ${L.facts.length} facts from ${L.receipts.length} API responses${d.token.categories.length ? `<br>categories: ${d.token.categories.map((f) => `${esc(f.value)}${cite(f)}`).join(', ')}` : ''}</div>
+<div class="meta">mint <b>${esc(d.address)}</b><br>as of <b>${esc(d.asOf)}</b> · on-chain data: <b>${esc(d.source)}</b> + <b>Solana RPC</b> · ${L.facts.length} facts from ${L.receipts.length} API responses<br>${ATTR}${d.token.categories.length ? `<br>categories: ${d.token.categories.map((f) => `${esc(f.value)}${cite(f)}`).join(', ')}` : ''}</div>
 ${d.errors.length ? `<section><h2>Data gaps</h2>${d.errors.map((e) => `<div class="err">${esc(e)}</div>`).join('')}</section>` : ''}
 <section><h2>Signals</h2><div class="tally"><span class="t-flag">${counts.flag} flag</span><span class="t-watch">${counts.watch} watch</span><span class="t-ok">${counts.ok} ok</span></div>${sigHtml || '<p class="note">Not enough data to raise signals.</p>'}</section>
 <section><h2>Market and liquidity</h2><div class="grid">${cell('Price', d.market.price)}${cell('FDV', d.market.fdv)}${cell('Market cap', d.market.mcap)}${cell('Total reserve in pools', d.market.liq)}${cell('Liquidity as % of FDV', d.market.liqFdv)}${cell('24h volume', d.market.vol24)}${cell('24h volume ÷ liquidity', d.market.turnover)}${cell('Days since first pool', p.age)}${cell('Deepest pool share', p.topShare)}${cell(`Pools ≥ $${RULES.minPoolLiquidityUsd / 1000}K liquidity`, p.deepCount)}${cell('Price spread, deep pools', p.spread)}${cell('Deepest pool 24h buyers', p.tx.buyers)}${cell('Deepest pool 24h sellers', p.tx.sellers)}</div></section>
-<section><h2>Holders</h2><div class="grid">${cell('Holder count', h.holders)}${cell('Top 10 hold', h.top10)}${cell('Developer wallet holds', h.devPct)}${cell('GeckoTerminal score', d.trust.gtScore)}</div>${holderBar}<p class="note">Holder data last updated ${val(h.holdersUpdated)}. Top holders can include liquidity-pool vaults, exchanges and burn addresses.</p></section>
+<section><h2>Holders</h2><div class="grid">${cell('Holder count', h.holders)}${cell('Top 10 hold', h.top10)}${cell('Developer wallet holds', h.devPct)}${cell('GeckoTerminal score', d.trust.gtScore)}${d.chain?.top10Accounts ? cell('10 largest token accounts (on-chain)', d.chain.top10Accounts) : ''}</div>${holderBar}<p class="note">Holder data last updated ${val(h.holdersUpdated)}. Top holders can include liquidity-pool vaults, exchanges and burn addresses.${d.chain?.top10Accounts ? ' The on-chain figure counts token accounts, not wallets, read with getTokenLargestAccounts.' : ' Set SOLANA_RPC_URL to your own RPC node to add an on-chain top-10 cross-check.'}</p></section>
 <section><h2>On Solana: the mint account</h2>${chainHtml}</section>
 <section><h2>Pools</h2>${poolHtml}</section>
 <section><h2>Price history</h2>${histHtml}</section>
 <section><h2>Sources</h2><p class="note">Each source is one API response, saved byte for byte. Its SHA-256 is recorded so the report can be re-checked${verifyHint ? ' with <code>grounded verify report.json</code>' : ''}.</p>
 <table><tr><th>ID</th><th>Request</th><th>Source</th><th>Fetched</th><th>SHA-256</th></tr>${sources}</table></section>
 <section><details><summary>Claims ledger: all ${L.facts.length} facts and where each came from</summary><table class="ledger"><tr><th>Fact</th><th>Claim</th><th>Value</th><th>Source + JSON Pointer, or formula</th></tr>${ledgerRows}</table></details></section>
-<footer><b>Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a></b> (on-chain DEX data via GeckoTerminal) and a Solana RPC node. Generated by Grounded, an open-source research tool by Cairn Works. Signals are mechanical checks against published thresholds, not advice to buy, sell or hold anything. Always check the sources.</footer>
+<footer><b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a>. Mint accounts read from a Solana RPC node. Generated by Grounded, an open-source research tool by Cairn Works. Signals are mechanical checks against published thresholds, not advice to buy, sell or hold anything. Always check the sources.</footer>
 <script>function openT(){var t=document.getElementById(location.hash.slice(1));if(!t)return;var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({block:'center'})}addEventListener('hashchange',openT);openT();</script>
 </body></html>`;
 }

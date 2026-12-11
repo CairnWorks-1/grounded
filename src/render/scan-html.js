@@ -18,7 +18,7 @@ export function renderScanHtml(s, { linkReports = false } = {}) {
 <section><table><tr><th>Token</th><th style="text-align:right">Liquidity</th><th style="text-align:right">FDV</th><th style="text-align:right">Liq / FDV</th><th style="text-align:right">Pool age</th><th style="text-align:right">Holders</th><th style="text-align:right">Top 10</th><th>Mint auth.</th><th>Freeze auth.</th><th>Flags</th></tr>${rows}</table></section>
 <section><h2>Sources</h2><table><tr><th>ID</th><th>Request</th><th>Fetched</th><th>SHA-256</th></tr>${sources}</table></section>
 <section><details><summary>Claims ledger: ${L.facts.length} facts</summary><table class="ledger">${ledgerRows}</table></details></section>
-<footer><b>Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a></b> (on-chain DEX data via GeckoTerminal) and a Solana RPC node. Mechanical checks against published thresholds; not advice to buy, sell or hold anything.</footer>
+<footer><b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a>. Mint accounts read from a Solana RPC node. Mechanical checks against published thresholds; not advice to buy, sell or hold anything.</footer>
 <script>function openT(){var t=document.getElementById(location.hash.slice(1));if(!t)return;var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({block:'center'})}addEventListener('hashchange',openT);openT();</script>
 </body></html>`;
 }

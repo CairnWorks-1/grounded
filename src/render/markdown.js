@@ -23,7 +23,7 @@ export function renderMarkdown(d, { ledger = true } = {}) {
   const rows = [
     ['Price', m.price], ['FDV', m.fdv], ['Market cap', m.mcap], ['Total reserve in pools (token-level)', m.liq], ['Liquidity as % of FDV', m.liqFdv],
     ['24h volume', m.vol24], ['24h volume ÷ liquidity', m.turnover], ['Days since first pool', p.age], ['Deepest pool share of liquidity', p.topShare],
-    ['Price spread across deep pools', p.spread], ['Holder count', h.holders], ['Top 10 holders', h.top10], ['Developer wallet', h.devPct],
+    ['Price spread across deep pools', p.spread], ['Holder count', h.holders], ['Top 10 holders', h.top10], ['10 largest token accounts (on-chain)', d.chain?.top10Accounts], ['Developer wallet', h.devPct],
     ['GeckoTerminal score', d.trust.gtScore], ['Mint authority (on-chain)', d.chain?.mintAuth], ['Freeze authority (on-chain)', d.chain?.freezeAuth],
     ['Token program', d.chain?.program], ['30-day window high', d.history?.high], ['Latest daily close', d.history?.lastClose], ['Drop from window high', d.history?.drawdown],
   ];
@@ -39,7 +39,7 @@ export function renderMarkdown(d, { ledger = true } = {}) {
     out.push('', '## Derived figures', '');
     for (const f of L.facts.filter((x) => x.kind === 'derived')) out.push(`- ${f.id} ${f.label} = ${fmtValue(f)} = ${f.formula}(${f.inputs.join(', ')}${f.constants?.length ? `; ${f.constants.join(', ')}` : ''})`);
   }
-  out.push('', 'Data provided by CoinGecko (https://www.coingecko.com/en/api). Research signals only, not financial advice.');
+  out.push('', 'Powered by CoinGecko API (https://www.coingecko.com/en/api) · on-chain data provided by GeckoTerminal (https://www.geckoterminal.com). Research signals only, not financial advice.');
   return out.join('\n');
 }
 
@@ -53,6 +53,6 @@ export function renderScanMarkdown(s) {
   for (const r of s.rows) out.push(`| ${r.symbol?.value || '?'} | \`${r.address}\` | ${t(r.reserve)} | ${t(r.fdv)} | ${t(r.liqFdv)} | ${t(r.age)} | ${t(r.holders)} | ${t(r.top10)} | ${auth(r.mintAuth)} | ${auth(r.freezeAuth)} | ${r.flags.join(', ') || 'none'} |`);
   out.push('', '## Sources', '');
   for (const r of L.receipts) out.push(`- **${r.id}** ${r.label}: \`${r.method} ${r.url}\` · fetched ${r.fetchedAt} · sha256 ${r.sha256.slice(0, 16)}…`);
-  out.push('', 'Data provided by CoinGecko (https://www.coingecko.com/en/api). Research signals only, not financial advice.');
+  out.push('', 'Powered by CoinGecko API (https://www.coingecko.com/en/api) · on-chain data provided by GeckoTerminal (https://www.geckoterminal.com). Research signals only, not financial advice.');
   return out.join('\n');
 }

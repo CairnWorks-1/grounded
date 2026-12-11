@@ -1,0 +1,1548 @@
+{
+  "tool": "grounded",
+  "version": 1,
+  "address": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+  "network": "solana",
+  "asOf": "2026-12-11T15:04:59.733Z",
+  "source": "geckoterminal-public",
+  "token": {
+    "name": "TwoStrangers",
+    "symbol": "TWO"
+  },
+  "summary": {
+    "flag": 0,
+    "watch": 4,
+    "ok": 3
+  },
+  "signals": [
+    {
+      "level": "watch",
+      "title": "Liquidity depth",
+      "text": "Pool liquidity is small next to the quoted valuation, so the FDV rests on thin depth.",
+      "facts": [
+        "F8",
+        "F6",
+        "F4"
+      ],
+      "rule": "flag < 2% · watch < 5% of FDV"
+    },
+    {
+      "level": "ok",
+      "title": "Holder concentration",
+      "text": "Supply is spread beyond the top 10 wallets.",
+      "facts": [
+        "F92",
+        "F91"
+      ],
+      "rule": "flag > 50% · watch > 30% held by top 10"
+    },
+    {
+      "level": "ok",
+      "title": "Mint authority",
+      "text": "Revoked on-chain: no one can create new tokens.",
+      "facts": [
+        "F113",
+        "F107"
+      ],
+      "rule": "read from the mint account on Solana"
+    },
+    {
+      "level": "ok",
+      "title": "Freeze authority",
+      "text": "Revoked on-chain: holder accounts cannot be frozen.",
+      "facts": [
+        "F114",
+        "F108"
+      ],
+      "rule": "read from the mint account on Solana"
+    },
+    {
+      "level": "watch",
+      "title": "Price disagreement",
+      "text": "Deep pools quote noticeably different prices, a sign of thin or fragmented liquidity.",
+      "facts": [
+        "F85"
+      ],
+      "rule": "watch > 5% spread between pools with ≥ $10,000 where the token is the base asset"
+    },
+    {
+      "level": "watch",
+      "title": "Very new",
+      "text": "The first pool is less than a week old; there is little history to judge.",
+      "facts": [
+        "F86"
+      ],
+      "rule": "watch < 7 days since first pool"
+    },
+    {
+      "level": "watch",
+      "title": "Volume far above depth",
+      "text": "Daily volume is many times the pool depth. That can mean bot or wash trading as well as real interest.",
+      "facts": [
+        "F9",
+        "F7",
+        "F6"
+      ],
+      "rule": "watch > 10× liquidity per day"
+    }
+  ],
+  "errors": [],
+  "rules": {
+    "liqToFdv": {
+      "flag": 2,
+      "watch": 5
+    },
+    "top10": {
+      "flag": 50,
+      "watch": 30
+    },
+    "devHolding": {
+      "watch": 5
+    },
+    "poolConcentration": {
+      "watch": 90
+    },
+    "priceSpread": {
+      "watch": 5
+    },
+    "minPoolLiquidityUsd": 10000,
+    "ageDays": {
+      "watch": 7
+    },
+    "turnover": {
+      "watch": 10
+    },
+    "drawdown": {
+      "watch": 70
+    }
+  },
+  "ledger": {
+    "asOf": "2026-12-11T15:04:59.733Z",
+    "receipts": [
+      {
+        "id": "S1",
+        "kind": "coingecko-onchain",
+        "label": "Token info",
+        "method": "GET",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump/info",
+        "source": "geckoterminal-public",
+        "fetchedAt": "2026-12-11T15:05:00.181Z",
+        "status": 200,
+        "sha256": "6848835edf27e708777142c2f568841a1757a289507cbbcfea8085a8cf98610a",
+        "bytes": 1673,
+        "fromCache": false
+      },
+      {
+        "id": "S2",
+        "kind": "coingecko-onchain",
+        "label": "Token market data",
+        "method": "GET",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+        "source": "geckoterminal-public",
+        "fetchedAt": "2026-12-11T15:05:34.178Z",
+        "status": 200,
+        "sha256": "49fcb3174c248ed232479eb384f9cda5b18b8e6d57c3242696fb69f098e39cf5",
+        "bytes": 1088,
+        "fromCache": false
+      },
+      {
+        "id": "S3",
+        "kind": "coingecko-onchain",
+        "label": "Pools for token",
+        "method": "GET",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump/pools?page=1",
+        "source": "geckoterminal-public",
+        "fetchedAt": "2026-12-11T15:05:49.181Z",
+        "status": 200,
+        "sha256": "395d68ea9b2123f285b921d4e26a19d37e3cf3ef7ea36c3463dae2bc5a011bcc",
+        "bytes": 32380,
+        "fromCache": false
+      },
+      {
+        "id": "S4",
+        "kind": "coingecko-onchain",
+        "label": "Daily OHLCV, deepest pool",
+        "method": "GET",
+        "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/HdngvFTYVLFETcmv5ND3G3upH4yNR5r6NLyFUJtYD5mo/ohlcv/day?aggregate=1&limit=30&currency=usd&token=7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+        "source": "geckoterminal-public",
+        "fetchedAt": "2026-12-11T15:06:04.453Z",
+        "status": 200,
+        "sha256": "b9de5727725440875486f50b8b55e3dd8064ce077562d754de69870a80511379",
+        "bytes": 761,
+        "fromCache": false
+      },
+      {
+        "id": "S5",
+        "kind": "solana-rpc",
+        "label": "Mint account (Solana RPC)",
+        "method": "POST",
+        "url": "https://api.mainnet-beta.solana.com/",
+        "request": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "getAccountInfo",
+          "params": [
+            "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+            {
+              "encoding": "jsonParsed",
+              "commitment": "confirmed"
+            }
+          ]
+        },
+        "source": "solana-rpc",
+        "fetchedAt": "2026-12-11T15:06:05.472Z",
+        "status": 200,
+        "sha256": "7f521166c0d4b372854b972344a05d663be2f14c9ba22326b51b0c6730142153",
+        "bytes": 818,
+        "fromCache": false
+      }
+    ],
+    "facts": [
+      {
+        "id": "F1",
+        "kind": "cited",
+        "label": "Name",
+        "value": "TwoStrangers",
+        "raw": "TwoStrangers",
+        "source": "S1",
+        "pointer": "/data/attributes/name"
+      },
+      {
+        "id": "F2",
+        "kind": "cited",
+        "label": "Symbol",
+        "value": "TWO",
+        "raw": "TWO",
+        "source": "S1",
+        "pointer": "/data/attributes/symbol"
+      },
+      {
+        "id": "F3",
+        "kind": "cited",
+        "label": "Price",
+        "value": 0.001150872555,
+        "raw": "0.001150872555",
+        "unit": "price",
+        "source": "S2",
+        "pointer": "/data/attributes/price_usd"
+      },
+      {
+        "id": "F4",
+        "kind": "cited",
+        "label": "Fully diluted valuation (FDV)",
+        "value": 1103631.75092372,
+        "raw": "1103631.75092372",
+        "unit": "usd",
+        "source": "S2",
+        "pointer": "/data/attributes/fdv_usd"
+      },
+      {
+        "id": "F5",
+        "kind": "cited",
+        "label": "Market cap",
+        "value": 1103631.85235861,
+        "raw": "1103631.85235861",
+        "unit": "usd",
+        "source": "S2",
+        "pointer": "/data/attributes/market_cap_usd"
+      },
+      {
+        "id": "F6",
+        "kind": "cited",
+        "label": "Total reserve in pools (token-level)",
+        "value": 54127.78094525154,
+        "raw": "54127.780945251539424909360102",
+        "unit": "usd",
+        "source": "S2",
+        "pointer": "/data/attributes/total_reserve_in_usd"
+      },
+      {
+        "id": "F7",
+        "kind": "cited",
+        "label": "24h trading volume",
+        "value": 3410215.03190418,
+        "raw": "3410215.03190418",
+        "unit": "usd",
+        "source": "S2",
+        "pointer": "/data/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F8",
+        "kind": "derived",
+        "label": "Liquidity as % of FDV",
+        "value": 4.904514653547034,
+        "unit": "pct",
+        "formula": "ratioPct",
+        "formulaText": "100 × a ÷ b",
+        "inputs": [
+          "F6",
+          "F4"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F9",
+        "kind": "derived",
+        "label": "24h volume ÷ liquidity",
+        "value": 63.00304524498242,
+        "unit": "x",
+        "formula": "ratio",
+        "formulaText": "a ÷ b",
+        "inputs": [
+          "F7",
+          "F6"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F10",
+        "kind": "cited",
+        "label": "Pool #1 liquidity",
+        "value": 85981.8064,
+        "raw": "85981.8064",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/0/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F11",
+        "kind": "cited",
+        "label": "Pool #1 created",
+        "value": "2026-12-09T12:10:13Z",
+        "raw": "2026-12-09T12:10:13Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/0/attributes/pool_created_at"
+      },
+      {
+        "id": "F12",
+        "kind": "cited",
+        "label": "Pool #2 liquidity",
+        "value": 59548.5285,
+        "raw": "59548.5285",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/1/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F13",
+        "kind": "cited",
+        "label": "Pool #2 created",
+        "value": "2026-12-09T13:20:48Z",
+        "raw": "2026-12-09T13:20:48Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/1/attributes/pool_created_at"
+      },
+      {
+        "id": "F14",
+        "kind": "cited",
+        "label": "Pool #11 liquidity",
+        "value": 20836.7171,
+        "raw": "20836.7171",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/10/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F15",
+        "kind": "cited",
+        "label": "Pool #11 created",
+        "value": "2026-12-09T12:20:42Z",
+        "raw": "2026-12-09T12:20:42Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/10/attributes/pool_created_at"
+      },
+      {
+        "id": "F16",
+        "kind": "cited",
+        "label": "Pool #4 liquidity",
+        "value": 11265.6422,
+        "raw": "11265.6422",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/3/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F17",
+        "kind": "cited",
+        "label": "Pool #4 created",
+        "value": "2026-12-09T18:48:24Z",
+        "raw": "2026-12-09T18:48:24Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/3/attributes/pool_created_at"
+      },
+      {
+        "id": "F18",
+        "kind": "cited",
+        "label": "Pool #3 liquidity",
+        "value": 7907.2953,
+        "raw": "7907.2953",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/2/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F19",
+        "kind": "cited",
+        "label": "Pool #3 created",
+        "value": "2026-12-09T13:31:34Z",
+        "raw": "2026-12-09T13:31:34Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/2/attributes/pool_created_at"
+      },
+      {
+        "id": "F20",
+        "kind": "cited",
+        "label": "Pool #13 liquidity",
+        "value": 7058.2349,
+        "raw": "7058.2349",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/12/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F21",
+        "kind": "cited",
+        "label": "Pool #13 created",
+        "value": "2026-12-09T14:25:36Z",
+        "raw": "2026-12-09T14:25:36Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/12/attributes/pool_created_at"
+      },
+      {
+        "id": "F22",
+        "kind": "cited",
+        "label": "Pool #18 liquidity",
+        "value": 4845.7422,
+        "raw": "4845.7422",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/17/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F23",
+        "kind": "cited",
+        "label": "Pool #18 created",
+        "value": "2026-12-09T21:46:48Z",
+        "raw": "2026-12-09T21:46:48Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/17/attributes/pool_created_at"
+      },
+      {
+        "id": "F24",
+        "kind": "cited",
+        "label": "Pool #7 liquidity",
+        "value": 2441.5706,
+        "raw": "2441.5706",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/6/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F25",
+        "kind": "cited",
+        "label": "Pool #7 created",
+        "value": "2026-12-10T01:33:50Z",
+        "raw": "2026-12-10T01:33:50Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/6/attributes/pool_created_at"
+      },
+      {
+        "id": "F26",
+        "kind": "cited",
+        "label": "Pool #19 liquidity",
+        "value": 1591.6668,
+        "raw": "1591.6668",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/18/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F27",
+        "kind": "cited",
+        "label": "Pool #19 created",
+        "value": "2026-12-09T13:17:28Z",
+        "raw": "2026-12-09T13:17:28Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/18/attributes/pool_created_at"
+      },
+      {
+        "id": "F28",
+        "kind": "cited",
+        "label": "Pool #20 liquidity",
+        "value": 1318.5541,
+        "raw": "1318.5541",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/19/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F29",
+        "kind": "cited",
+        "label": "Pool #20 created",
+        "value": "2026-12-10T10:10:44Z",
+        "raw": "2026-12-10T10:10:44Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/19/attributes/pool_created_at"
+      },
+      {
+        "id": "F30",
+        "kind": "cited",
+        "label": "Pool #9 liquidity",
+        "value": 1207.6082,
+        "raw": "1207.6082",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/8/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F31",
+        "kind": "cited",
+        "label": "Pool #9 created",
+        "value": "2026-12-11T00:42:53Z",
+        "raw": "2026-12-11T00:42:53Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/8/attributes/pool_created_at"
+      },
+      {
+        "id": "F32",
+        "kind": "cited",
+        "label": "Pool #14 liquidity",
+        "value": 1125.2353,
+        "raw": "1125.2353",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/13/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F33",
+        "kind": "cited",
+        "label": "Pool #14 created",
+        "value": "2026-12-10T09:36:15Z",
+        "raw": "2026-12-10T09:36:15Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/13/attributes/pool_created_at"
+      },
+      {
+        "id": "F34",
+        "kind": "cited",
+        "label": "Pool #10 liquidity",
+        "value": 961.3713,
+        "raw": "961.3713",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/9/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F35",
+        "kind": "cited",
+        "label": "Pool #10 created",
+        "value": "2026-12-11T00:42:58Z",
+        "raw": "2026-12-11T00:42:58Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/9/attributes/pool_created_at"
+      },
+      {
+        "id": "F36",
+        "kind": "cited",
+        "label": "Pool #15 liquidity",
+        "value": 735.3132,
+        "raw": "735.3132",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/14/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F37",
+        "kind": "cited",
+        "label": "Pool #15 created",
+        "value": "2026-12-11T07:42:20Z",
+        "raw": "2026-12-11T07:42:20Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/14/attributes/pool_created_at"
+      },
+      {
+        "id": "F38",
+        "kind": "cited",
+        "label": "Pool #12 liquidity",
+        "value": 719.554,
+        "raw": "719.554",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/11/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F39",
+        "kind": "cited",
+        "label": "Pool #12 created",
+        "value": "2026-12-10T10:14:13Z",
+        "raw": "2026-12-10T10:14:13Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/11/attributes/pool_created_at"
+      },
+      {
+        "id": "F40",
+        "kind": "cited",
+        "label": "Pool #6 liquidity",
+        "value": 261.0057,
+        "raw": "261.0057",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/5/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F41",
+        "kind": "cited",
+        "label": "Pool #6 created",
+        "value": "2026-12-10T13:42:01Z",
+        "raw": "2026-12-10T13:42:01Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/5/attributes/pool_created_at"
+      },
+      {
+        "id": "F42",
+        "kind": "cited",
+        "label": "Pool #8 liquidity",
+        "value": 141.4847,
+        "raw": "141.4847",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/7/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F43",
+        "kind": "cited",
+        "label": "Pool #8 created",
+        "value": "2026-12-09T18:12:18Z",
+        "raw": "2026-12-09T18:12:18Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/7/attributes/pool_created_at"
+      },
+      {
+        "id": "F44",
+        "kind": "cited",
+        "label": "Pool #5 liquidity",
+        "value": 10.7031,
+        "raw": "10.7031",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/4/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F45",
+        "kind": "cited",
+        "label": "Pool #5 created",
+        "value": "2026-12-09T18:38:29Z",
+        "raw": "2026-12-09T18:38:29Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/4/attributes/pool_created_at"
+      },
+      {
+        "id": "F46",
+        "kind": "cited",
+        "label": "Pool #17 liquidity",
+        "value": 4.1936,
+        "raw": "4.1936",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/16/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F47",
+        "kind": "cited",
+        "label": "Pool #17 created",
+        "value": "2026-12-11T08:27:30Z",
+        "raw": "2026-12-11T08:27:30Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/16/attributes/pool_created_at"
+      },
+      {
+        "id": "F48",
+        "kind": "cited",
+        "label": "Pool #16 liquidity",
+        "value": 3.6301,
+        "raw": "3.6301",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/15/attributes/reserve_in_usd"
+      },
+      {
+        "id": "F49",
+        "kind": "cited",
+        "label": "Pool #16 created",
+        "value": "2026-12-10T03:35:31Z",
+        "raw": "2026-12-10T03:35:31Z",
+        "unit": "time",
+        "source": "S3",
+        "pointer": "/data/15/attributes/pool_created_at"
+      },
+      {
+        "id": "F50",
+        "kind": "cited",
+        "label": "Pool #1 name",
+        "value": "TWO / SOL",
+        "raw": "TWO / SOL",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/0/attributes/name"
+      },
+      {
+        "id": "F51",
+        "kind": "cited",
+        "label": "Pool #1 DEX",
+        "value": "pumpswap",
+        "raw": "pumpswap",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/0/relationships/dex/data/id"
+      },
+      {
+        "id": "F52",
+        "kind": "cited",
+        "label": "Pool #1 token price",
+        "value": 0.001128226282,
+        "raw": "0.001128226282",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/0/attributes/token_price_usd"
+      },
+      {
+        "id": "F53",
+        "kind": "cited",
+        "label": "Pool #1 24h volume",
+        "value": 2019007.75399295,
+        "raw": "2019007.75399295",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/0/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F54",
+        "kind": "cited",
+        "label": "Pool #2 name",
+        "value": "TWO / SOL",
+        "raw": "TWO / SOL",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/1/attributes/name"
+      },
+      {
+        "id": "F55",
+        "kind": "cited",
+        "label": "Pool #2 DEX",
+        "value": "meteora",
+        "raw": "meteora",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/1/relationships/dex/data/id"
+      },
+      {
+        "id": "F56",
+        "kind": "cited",
+        "label": "Pool #2 token price",
+        "value": 0.001214461807,
+        "raw": "0.001214461807",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/1/attributes/token_price_usd"
+      },
+      {
+        "id": "F57",
+        "kind": "cited",
+        "label": "Pool #2 24h volume",
+        "value": 896608.817190354,
+        "raw": "896608.817190354",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/1/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F58",
+        "kind": "cited",
+        "label": "Pool #11 name",
+        "value": "twocats / TWO",
+        "raw": "twocats / TWO",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/10/attributes/name"
+      },
+      {
+        "id": "F59",
+        "kind": "cited",
+        "label": "Pool #11 DEX",
+        "value": "pump-fun",
+        "raw": "pump-fun",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/10/relationships/dex/data/id"
+      },
+      {
+        "id": "F60",
+        "kind": "cited",
+        "label": "Pool #11 token price",
+        "value": 0.0015932942740240616,
+        "raw": "0.0015932942740240615960156496242827890091560020719590672086196588",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/10/attributes/token_price_usd"
+      },
+      {
+        "id": "F61",
+        "kind": "cited",
+        "label": "Pool #11 24h volume",
+        "value": 5.6295923564,
+        "raw": "5.6295923564",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/10/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F62",
+        "kind": "cited",
+        "label": "Pool #4 name",
+        "value": "TWO / USDC",
+        "raw": "TWO / USDC",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/3/attributes/name"
+      },
+      {
+        "id": "F63",
+        "kind": "cited",
+        "label": "Pool #4 DEX",
+        "value": "meteora-dlmm-pro",
+        "raw": "meteora-dlmm-pro",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/3/relationships/dex/data/id"
+      },
+      {
+        "id": "F64",
+        "kind": "cited",
+        "label": "Pool #4 token price",
+        "value": 0.001139067614,
+        "raw": "0.001139067614",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/3/attributes/token_price_usd"
+      },
+      {
+        "id": "F65",
+        "kind": "cited",
+        "label": "Pool #4 24h volume",
+        "value": 44130.9380892609,
+        "raw": "44130.9380892609",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/3/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F66",
+        "kind": "cited",
+        "label": "Pool #3 name",
+        "value": "TWO / SOL",
+        "raw": "TWO / SOL",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/2/attributes/name"
+      },
+      {
+        "id": "F67",
+        "kind": "cited",
+        "label": "Pool #3 DEX",
+        "value": "meteora-dlmm-pro",
+        "raw": "meteora-dlmm-pro",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/2/relationships/dex/data/id"
+      },
+      {
+        "id": "F68",
+        "kind": "cited",
+        "label": "Pool #3 token price",
+        "value": 0.001152694066,
+        "raw": "0.001152694066",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/2/attributes/token_price_usd"
+      },
+      {
+        "id": "F69",
+        "kind": "cited",
+        "label": "Pool #3 24h volume",
+        "value": 133131.309176859,
+        "raw": "133131.309176859",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/2/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F70",
+        "kind": "cited",
+        "label": "Pool #13 name",
+        "value": "$Talk / TWO",
+        "raw": "$Talk / TWO",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/12/attributes/name"
+      },
+      {
+        "id": "F71",
+        "kind": "cited",
+        "label": "Pool #13 DEX",
+        "value": "pump-fun",
+        "raw": "pump-fun",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/12/relationships/dex/data/id"
+      },
+      {
+        "id": "F72",
+        "kind": "cited",
+        "label": "Pool #13 token price",
+        "value": 0.0013410904855366773,
+        "raw": "0.0013410904855366773608529718995534205985057776991042755333722691",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/12/attributes/token_price_usd"
+      },
+      {
+        "id": "F73",
+        "kind": "cited",
+        "label": "Pool #13 24h volume",
+        "value": 4.1116428287,
+        "raw": "4.1116428287",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/12/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F74",
+        "kind": "cited",
+        "label": "Pool #18 name",
+        "value": "$SF / TWO",
+        "raw": "$SF / TWO",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/17/attributes/name"
+      },
+      {
+        "id": "F75",
+        "kind": "cited",
+        "label": "Pool #18 DEX",
+        "value": "pump-fun",
+        "raw": "pump-fun",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/17/relationships/dex/data/id"
+      },
+      {
+        "id": "F76",
+        "kind": "cited",
+        "label": "Pool #18 token price",
+        "value": 0.0013089829702479037,
+        "raw": "0.0013089829702479037271766258268197708269945205045405946109097062",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/17/attributes/token_price_usd"
+      },
+      {
+        "id": "F77",
+        "kind": "cited",
+        "label": "Pool #18 24h volume",
+        "value": 0,
+        "raw": "0.0",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/17/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F78",
+        "kind": "cited",
+        "label": "Pool #7 name",
+        "value": "FIVE / TWO",
+        "raw": "FIVE / TWO",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/6/attributes/name"
+      },
+      {
+        "id": "F79",
+        "kind": "cited",
+        "label": "Pool #7 DEX",
+        "value": "pump-fun",
+        "raw": "pump-fun",
+        "unit": "text",
+        "source": "S3",
+        "pointer": "/data/6/relationships/dex/data/id"
+      },
+      {
+        "id": "F80",
+        "kind": "cited",
+        "label": "Pool #7 token price",
+        "value": 0.001349688657291737,
+        "raw": "0.0013496886572917370193037808489170892386895613897373190447802234",
+        "unit": "price",
+        "source": "S3",
+        "pointer": "/data/6/attributes/token_price_usd"
+      },
+      {
+        "id": "F81",
+        "kind": "cited",
+        "label": "Pool #7 24h volume",
+        "value": 383.8778750665,
+        "raw": "383.8778750665",
+        "unit": "usd",
+        "source": "S3",
+        "pointer": "/data/6/attributes/volume_usd/h24"
+      },
+      {
+        "id": "F82",
+        "kind": "derived",
+        "label": "Liquidity in listed pools",
+        "value": 207965.8573000001,
+        "unit": "usd",
+        "formula": "sum",
+        "formulaText": "sum of inputs",
+        "inputs": [
+          "F10",
+          "F12",
+          "F14",
+          "F16",
+          "F18",
+          "F20",
+          "F22",
+          "F24",
+          "F26",
+          "F28",
+          "F30",
+          "F32",
+          "F34",
+          "F36",
+          "F38",
+          "F40",
+          "F42",
+          "F44",
+          "F46",
+          "F48"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F83",
+        "kind": "derived",
+        "label": "Deepest pool share of listed liquidity",
+        "value": 41.34419347305043,
+        "unit": "pct",
+        "formula": "ratioPct",
+        "formulaText": "100 × a ÷ b",
+        "inputs": [
+          "F10",
+          "F82"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F84",
+        "kind": "derived",
+        "label": "Pools with ≥ $10,000 liquidity",
+        "value": 4,
+        "unit": "count",
+        "formula": "countAtLeast",
+        "formulaText": "inputs ≥ threshold (last input)",
+        "inputs": [
+          "F10",
+          "F12",
+          "F14",
+          "F16",
+          "F18",
+          "F20",
+          "F22",
+          "F24",
+          "F26",
+          "F28",
+          "F30",
+          "F32",
+          "F34",
+          "F36",
+          "F38",
+          "F40",
+          "F42",
+          "F44",
+          "F46",
+          "F48"
+        ],
+        "constants": [
+          10000
+        ]
+      },
+      {
+        "id": "F85",
+        "kind": "derived",
+        "label": "Price spread across deep pools",
+        "value": 7.643460037744454,
+        "unit": "pct",
+        "formula": "spreadPct",
+        "formulaText": "100 × (max ÷ min − 1)",
+        "inputs": [
+          "F52",
+          "F56",
+          "F64"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F86",
+        "kind": "derived",
+        "label": "Days since first listed pool",
+        "value": 2.121374224537037,
+        "unit": "days",
+        "formula": "ageDays",
+        "formulaText": "(as-of time − earliest timestamp) in days; last input is as-of",
+        "inputs": [
+          "F11",
+          "F13",
+          "F15",
+          "F17",
+          "F19",
+          "F21",
+          "F23",
+          "F25",
+          "F27",
+          "F29",
+          "F31",
+          "F33",
+          "F35",
+          "F37",
+          "F39",
+          "F41",
+          "F43",
+          "F45",
+          "F47",
+          "F49"
+        ],
+        "constants": [
+          "2026-12-11T15:04:59.733Z"
+        ]
+      },
+      {
+        "id": "F87",
+        "kind": "cited",
+        "label": "Deepest pool 24h buys",
+        "value": 15925,
+        "raw": 15925,
+        "unit": "count",
+        "source": "S3",
+        "pointer": "/data/0/attributes/transactions/h24/buys"
+      },
+      {
+        "id": "F88",
+        "kind": "cited",
+        "label": "Deepest pool 24h sells",
+        "value": 13830,
+        "raw": 13830,
+        "unit": "count",
+        "source": "S3",
+        "pointer": "/data/0/attributes/transactions/h24/sells"
+      },
+      {
+        "id": "F89",
+        "kind": "cited",
+        "label": "Deepest pool 24h unique buyers",
+        "value": 4450,
+        "raw": 4450,
+        "unit": "count",
+        "source": "S3",
+        "pointer": "/data/0/attributes/transactions/h24/buyers"
+      },
+      {
+        "id": "F90",
+        "kind": "cited",
+        "label": "Deepest pool 24h unique sellers",
+        "value": 4440,
+        "raw": 4440,
+        "unit": "count",
+        "source": "S3",
+        "pointer": "/data/0/attributes/transactions/h24/sellers"
+      },
+      {
+        "id": "F91",
+        "kind": "cited",
+        "label": "Holder count",
+        "value": 7255,
+        "raw": 7255,
+        "unit": "count",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/count"
+      },
+      {
+        "id": "F92",
+        "kind": "cited",
+        "label": "Supply held by top 10 holders",
+        "value": 19.2313,
+        "raw": "19.2313",
+        "unit": "pct",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/distribution_percentage/top_10"
+      },
+      {
+        "id": "F93",
+        "kind": "cited",
+        "label": "Supply held by holders 11–20",
+        "value": 8.2302,
+        "raw": "8.2302",
+        "unit": "pct",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/distribution_percentage/11_20"
+      },
+      {
+        "id": "F94",
+        "kind": "cited",
+        "label": "Supply held by holders 21–40",
+        "value": 11.4092,
+        "raw": "11.4092",
+        "unit": "pct",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/distribution_percentage/21_40"
+      },
+      {
+        "id": "F95",
+        "kind": "cited",
+        "label": "Supply held by everyone else",
+        "value": 61.1293,
+        "raw": "61.1293",
+        "unit": "pct",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/distribution_percentage/rest"
+      },
+      {
+        "id": "F96",
+        "kind": "cited",
+        "label": "Holder data last updated",
+        "value": "2026-12-11T15:06:34Z",
+        "raw": "2026-12-11T15:06:34Z",
+        "unit": "time",
+        "source": "S1",
+        "pointer": "/data/attributes/holders/last_updated"
+      },
+      {
+        "id": "F97",
+        "kind": "cited",
+        "label": "Developer wallet holding",
+        "value": 0.04,
+        "raw": "0.04",
+        "unit": "pct",
+        "source": "S1",
+        "pointer": "/data/attributes/developer_holding_percentage"
+      },
+      {
+        "id": "F98",
+        "kind": "cited",
+        "label": "Mint authority (CoinGecko)",
+        "value": "no",
+        "raw": "no",
+        "unit": "text",
+        "source": "S1",
+        "pointer": "/data/attributes/mint_authority"
+      },
+      {
+        "id": "F99",
+        "kind": "cited",
+        "label": "Freeze authority (CoinGecko)",
+        "value": "no",
+        "raw": "no",
+        "unit": "text",
+        "source": "S1",
+        "pointer": "/data/attributes/freeze_authority"
+      },
+      {
+        "id": "F100",
+        "kind": "cited",
+        "label": "Honeypot check (CoinGecko)",
+        "value": "unknown",
+        "raw": "unknown",
+        "unit": "text",
+        "source": "S1",
+        "pointer": "/data/attributes/is_honeypot"
+      },
+      {
+        "id": "F101",
+        "kind": "cited",
+        "label": "GeckoTerminal trust score",
+        "value": 81.81818181818183,
+        "raw": 81.81818181818183,
+        "unit": "score",
+        "source": "S1",
+        "pointer": "/data/attributes/gt_score"
+      },
+      {
+        "id": "F102",
+        "kind": "cited",
+        "label": "GeckoTerminal verified",
+        "value": true,
+        "raw": true,
+        "unit": "bool",
+        "source": "S1",
+        "pointer": "/data/attributes/gt_verified"
+      },
+      {
+        "id": "F103",
+        "kind": "cited",
+        "label": "Launchpad graduation completed",
+        "value": true,
+        "raw": true,
+        "unit": "bool",
+        "source": "S1",
+        "pointer": "/data/attributes/launchpad_details/completed"
+      },
+      {
+        "id": "F104",
+        "kind": "cited",
+        "label": "CoinGecko coin ID",
+        "value": "twostrangers",
+        "raw": "twostrangers",
+        "unit": "text",
+        "source": "S1",
+        "pointer": "/data/attributes/coingecko_coin_id"
+      },
+      {
+        "id": "F105",
+        "kind": "cited",
+        "label": "Category 1",
+        "value": "Pump Fun",
+        "raw": "Pump Fun",
+        "unit": "text",
+        "source": "S1",
+        "pointer": "/data/attributes/categories/0"
+      },
+      {
+        "id": "F106",
+        "kind": "cited",
+        "label": "Token program (on-chain owner)",
+        "value": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "raw": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "unit": "program",
+        "source": "S5",
+        "pointer": "/result/value/owner"
+      },
+      {
+        "id": "F107",
+        "kind": "cited",
+        "label": "Mint authority (on-chain)",
+        "value": null,
+        "raw": null,
+        "unit": "addr",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/mintAuthority"
+      },
+      {
+        "id": "F108",
+        "kind": "cited",
+        "label": "Freeze authority (on-chain)",
+        "value": null,
+        "raw": null,
+        "unit": "addr",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/freezeAuthority"
+      },
+      {
+        "id": "F109",
+        "kind": "cited",
+        "label": "Raw supply (on-chain, base units)",
+        "value": "958952183015896",
+        "raw": "958952183015896",
+        "unit": "text",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/supply"
+      },
+      {
+        "id": "F110",
+        "kind": "cited",
+        "label": "Decimals (on-chain)",
+        "value": 6,
+        "raw": 6,
+        "unit": "count",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/decimals"
+      },
+      {
+        "id": "F111",
+        "kind": "cited",
+        "label": "Token-2022 extension",
+        "value": "metadataPointer",
+        "raw": "metadataPointer",
+        "unit": "text",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/extensions/0/extension"
+      },
+      {
+        "id": "F112",
+        "kind": "cited",
+        "label": "Token-2022 extension",
+        "value": "tokenMetadata",
+        "raw": "tokenMetadata",
+        "unit": "text",
+        "source": "S5",
+        "pointer": "/result/value/data/parsed/info/extensions/1/extension"
+      },
+      {
+        "id": "F113",
+        "kind": "derived",
+        "label": "Mint authority revoked",
+        "value": true,
+        "unit": "bool",
+        "formula": "isNull",
+        "formulaText": "input is null (authority revoked)",
+        "inputs": [
+          "F107"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F114",
+        "kind": "derived",
+        "label": "Freeze authority revoked",
+        "value": true,
+        "unit": "bool",
+        "formula": "isNull",
+        "formulaText": "input is null (authority revoked)",
+        "inputs": [
+          "F108"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F115",
+        "kind": "derived",
+        "label": "CoinGecko and chain agree on mint authority",
+        "value": true,
+        "unit": "bool",
+        "formula": "yesNoMatchesNull",
+        "formulaText": "CoinGecko \"no\" ⇔ on-chain authority is null",
+        "inputs": [
+          "F98",
+          "F107"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F116",
+        "kind": "derived",
+        "label": "CoinGecko and chain agree on freeze authority",
+        "value": true,
+        "unit": "bool",
+        "formula": "yesNoMatchesNull",
+        "formulaText": "CoinGecko \"no\" ⇔ on-chain authority is null",
+        "inputs": [
+          "F99",
+          "F108"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F117",
+        "kind": "cited",
+        "label": "Daily high 0",
+        "value": 0.0020108848699915954,
+        "raw": 0.0020108848699915954,
+        "unit": "price",
+        "source": "S4",
+        "pointer": "/data/attributes/ohlcv_list/0/2"
+      },
+      {
+        "id": "F118",
+        "kind": "cited",
+        "label": "Daily high 1",
+        "value": 0.002921464844302188,
+        "raw": 0.002921464844302188,
+        "unit": "price",
+        "source": "S4",
+        "pointer": "/data/attributes/ohlcv_list/1/2"
+      },
+      {
+        "id": "F119",
+        "kind": "cited",
+        "label": "Daily high 2",
+        "value": 0.0009571484240417145,
+        "raw": 0.0009571484240417145,
+        "unit": "price",
+        "source": "S4",
+        "pointer": "/data/attributes/ohlcv_list/2/2"
+      },
+      {
+        "id": "F120",
+        "kind": "cited",
+        "label": "Latest daily close",
+        "value": 0.0011711605417643496,
+        "raw": 0.0011711605417643496,
+        "unit": "price",
+        "source": "S4",
+        "pointer": "/data/attributes/ohlcv_list/0/4"
+      },
+      {
+        "id": "F121",
+        "kind": "derived",
+        "label": "Days of price history (max 30)",
+        "value": 3,
+        "unit": "count",
+        "formula": "count",
+        "formulaText": "number of inputs",
+        "inputs": [
+          "F117",
+          "F118",
+          "F119"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F122",
+        "kind": "derived",
+        "label": "Highest daily high in window",
+        "value": 0.002921464844302188,
+        "unit": "price",
+        "formula": "max",
+        "formulaText": "largest input",
+        "inputs": [
+          "F117",
+          "F118",
+          "F119"
+        ],
+        "constants": []
+      },
+      {
+        "id": "F123",
+        "kind": "derived",
+        "label": "Drop from window high to latest close",
+        "value": 59.91187283843256,
+        "unit": "pct",
+        "formula": "drawdownPct",
+        "formulaText": "100 × (1 − last ÷ max(highs)); inputs: highs…, last",
+        "inputs": [
+          "F117",
+          "F118",
+          "F119",
+          "F120"
+        ],
+        "constants": []
+      }
+    ]
+  }
+}

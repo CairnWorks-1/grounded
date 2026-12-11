@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { buildDossier } from './analyze.js';
 import { scanPools } from './scan.js';
-import { renderHtml, CSS } from './render/html.js';
+import { renderHtml, CSS, ATTR } from './render/html.js';
 import { renderScanHtml } from './render/scan-html.js';
 import { dossierJson } from './bundle.js';
 import { esc } from './format.js';
@@ -20,7 +20,7 @@ form{display:flex;gap:10px;margin:18px 0}input{flex:1;font:15px var(--mono);padd
 <form action="/report"><input name="address" placeholder="Solana mint address, e.g. 7jHG…pump" autofocus required pattern="[1-9A-HJ-NP-Za-km-z]{32,44}"><button>Build report</button></form>
 <p><a class="btn alt" href="/scan?list=trending">Screen trending pools</a> <a class="btn alt" href="/scan?list=new">Screen newest pools</a></p>
 <p class="note">Examples: ${EXAMPLES.map(([s, a]) => `<a href="/report?address=${a}">${s}</a>`).join(' · ')} · data source: <b>${esc(source)}</b></p>
-<footer><b>Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a></b>. Research tool; not financial advice.</footer></body></html>`;
+<footer>${ATTR}. Research tool; not financial advice.</footer></body></html>`;
 }
 
 export function startServer(fetcher, { port = 8787, host = '127.0.0.1', log = console.error } = {}) {

@@ -100,11 +100,33 @@ test('bundle round trip: write, verify, then catch tampering', async () => {
 test('HTML and Markdown carry CoinGecko attribution, citations and no advice language', async () => {
   const d = await buildDossier(MINT, testFetcher(), { asOf: AS_OF });
   const html = renderHtml(d);
-  assert.match(html, /Data provided by <a href="https:\/\/www.coingecko.com\/en\/api">CoinGecko<\/a>/);
+  assert.match(html, /Powered by <a href="https:\/\/www.coingecko.com\/en\/api[^"]*">CoinGecko API<\/a>/);
+  assert.match(html, /On-chain data provided by <a href="https:\/\/www.geckoterminal.com/);
   assert.match(html, /class="cite" href="#F\d+"/);
   assert.ok(html.includes(`id="${d.ledger.facts.at(-1).id}"`));
   const md = renderMarkdown(d);
   assert.match(md, /\[F\d+·S\d\]/);
-  assert.match(md, /Data provided by CoinGecko/);
+  assert.match(md, /Powered by CoinGecko API/);
   assert.doesNotMatch(`${html}\n${md}`.toLowerCase(), /\b(buy now|strong buy|price target|guaranteed)\b/);
+});
+
+test('with a private RPC node, top-10 token accounts are read on-chain and cited', async () => {
+  const calls = [];
+  const d = await buildDossier(MINT, testFetcher({ calls, rpc: { url: 'https://my-node.example.com/?api-key=secret', isPublic: false, perMinute: 6000 } }), { asOf: AS_OF });
+  assert.equal(calls.length, 6);
+  // 20% + 9 × 1% of supply (floored), computed from cited balances and the cited on-chain supply
+  assert.ok(Math.abs(d.chain.top10Accounts.value - 29) < 0.001, String(d.chain.top10Accounts.value));
+  const r = d.ledger.receipts.find((x) => x.label.startsWith('Largest'));
+  assert.equal(r.url, 'https://my-node.example.com/?api-key=REDACTED');
+  const out = tmp();
+  const f2 = testFetcher({ rpc: { url: 'https://my-node.example.com/?api-key=secret', isPublic: false, perMinute: 6000 } });
+  const d2 = await buildDossier(MINT, f2, { asOf: AS_OF });
+  const v = verifyBundle(writeBundle(d2, out, f2).json);
+  assert.equal(v.ok, true, v.problems.join('\n'));
+});
+
+test('with the public RPC endpoint, the rate-limited largest-accounts call is skipped', async () => {
+  const calls = [];
+  await buildDossier(MINT, testFetcher({ calls }), { asOf: AS_OF });
+  assert.ok(!calls.some((c) => c.opts.body && JSON.parse(c.opts.body).method === 'getTokenLargestAccounts'));
 });

@@ -22,6 +22,11 @@ export function fakeFetch(overrides = {}, calls = []) {
       const body = JSON.parse(opts.body);
       const mint = JSON.parse(get('mint', 'mint.json'));
       if (body.method === 'getAccountInfo') return response(200, JSON.stringify(mint));
+      if (body.method === 'getTokenLargestAccounts') {
+        const supply = Number(mint.result.value.data.parsed.info.supply);
+        const value = Array.from({ length: 12 }, (_, k) => ({ address: `Acct${k}111111111111111111111111111111111111`, amount: String(Math.floor(supply * (k === 0 ? 0.2 : 0.01))), decimals: 6, uiAmount: 0, uiAmountString: '0' }));
+        return response(200, JSON.stringify({ jsonrpc: '2.0', id: 1, result: { context: { slot: 1 }, value } }));
+      }
       if (body.method === 'getMultipleAccounts') return response(200, JSON.stringify({ jsonrpc: '2.0', id: 1, result: { context: mint.result.context, value: body.params[0].map(() => mint.result.value) } }));
       return response(200, JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'nope' } }));
     }
@@ -34,10 +39,10 @@ export function fakeFetch(overrides = {}, calls = []) {
   };
 }
 
-export function testFetcher({ overrides, calls, mode = 'normal', fetchImpl, source } = {}) {
+export function testFetcher({ overrides, calls, mode = 'normal', fetchImpl, source, rpc } = {}) {
   return new Fetcher({
     source: source || { name: 'geckoterminal-public', base: 'https://api.geckoterminal.com/api/v2', headers: {}, perMinute: 6000 },
-    rpc: { url: 'https://api.mainnet-beta.solana.com', perMinute: 6000 },
+    rpc: rpc || { url: 'https://api.mainnet-beta.solana.com', isPublic: true, perMinute: 6000 },
     cacheDir: mkdtempSync(join(tmpdir(), 'grounded-test-')),
     mode,
     fetchImpl: fetchImpl || fakeFetch(overrides, calls),

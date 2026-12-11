@@ -32,7 +32,7 @@ export function fmtValue(fact) {
     case 'time': return String(v).replace('T', ' ').replace(/(:\d\d)(\.\d+)?Z$/, '$1 UTC');
     case 'addr': return v === null ? 'none (revoked)' : shortAddr(v);
     case 'program': return v === 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb' ? 'Token-2022' : v === 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' ? 'SPL Token' : shortAddr(v);
-    default: return v === null ? 'none' : String(v);
+    default: return v === null ? 'not reported' : String(v);
   }
 }
 

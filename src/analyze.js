@@ -65,6 +65,13 @@ export async function buildDossier(address, fetcher, { asOf } = {}) {
   // 5. Solana RPC: the mint account itself.
   const mintR = add(await safe(fetcher.rpc('getAccountInfo', [address, { encoding: 'jsonParsed', commitment: 'confirmed' }], { ttl: TTL.rpc, label: 'Mint account (Solana RPC)' })), 'solana rpc');
 
+  // 6. Optional: the largest token accounts, straight from the chain. The public mainnet endpoint
+  //    rate-limits this method heavily, so it only runs when SOLANA_RPC_URL points at your own node.
+  let largestR = null;
+  if (!fetcher.rpcConf.isPublic) {
+    largestR = add(await safe(fetcher.rpc('getTokenLargestAccounts', [address, { commitment: 'confirmed' }], { ttl: TTL.rpc, label: 'Largest token accounts (Solana RPC)' })), 'largest accounts');
+  }
+
   const info = infoR ? '/data/attributes' : null;
   const tok = tokR ? '/data/attributes' : null;
   const c = (r, p, label, o) => (r ? ledger.cite(r, p, label, o) : null);
@@ -157,6 +164,16 @@ export async function buildDossier(address, fetcher, { asOf } = {}) {
     chain.freezeRevoked = ledger.derive('Freeze authority revoked', 'isNull', [chain.freezeAuth], { unit: 'bool' });
     if (cgMint && (cgMint.value === 'yes' || cgMint.value === 'no')) chain.mintAgrees = ledger.derive('CoinGecko and chain agree on mint authority', 'yesNoMatchesNull', [cgMint, chain.mintAuth], { unit: 'bool' });
     if (cgFreeze && (cgFreeze.value === 'yes' || cgFreeze.value === 'no')) chain.freezeAgrees = ledger.derive('CoinGecko and chain agree on freeze authority', 'yesNoMatchesNull', [cgFreeze, chain.freezeAuth], { unit: 'bool' });
+    const largest = largestR ? ledger.bodies.get(largestR.id)?.result?.value : null;
+    if (Array.isArray(largest) && largest.length) {
+      const amounts = largest.slice(0, 10).map((_, k) => c(largestR, `/result/value/${k}/amount`, `Token account #${k + 1} balance (base units)`, { as: 'number', unit: 'count' }));
+      const supplyNum = c(mintR, `${mp}/supply`, 'Supply (on-chain, base units)', { as: 'number', unit: 'count' });
+      const top10Sum = ledger.derive('Top 10 token accounts, total (base units)', 'sum', amounts, { unit: 'count' });
+      chain.top10Accounts = ledger.derive('Supply in the 10 largest token accounts (on-chain)', 'ratioPct', [top10Sum, supplyNum], { unit: 'pct' });
+      chain.largestAccounts = largest.slice(0, 10).map((a) => a.address);
+    } else if (largestR) {
+      errors.push(`largest accounts: ${ledger.bodies.get(largestR.id)?.error?.message || 'no data'}`);
+    }
   } else if (mintR) {
     const err = mintBody?.error?.message;
     errors.push(`solana rpc: ${err ? err : 'account is not an SPL mint'}`);
