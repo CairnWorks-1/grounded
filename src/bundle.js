@@ -47,3 +47,51 @@ export function verifyBundle(reportJsonPath) {
   result.ok = result.problems.length === 0;
   return { ...result, report };
 }
+
+/**
+ * Rebuild a report from its own evidence folder, with no network: replay every saved response
+ * through the same analysis code, check that the ledger and signals come out identical, and
+ * (optionally) re-render the bundle. This shows a report is a pure function of its evidence.
+ */
+export async function rebuildBundle(reportJsonPath, { outDir } = {}) {
+  const { Fetcher, redactUrl } = await import('./fetcher.js');
+  const { buildDossier } = await import('./analyze.js');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const report = JSON.parse(readFileSync(reportJsonPath, 'utf8'));
+  const ev = join(dirname(reportJsonPath), 'evidence');
+  const receipts = report.ledger.receipts;
+  const keyOf = (method, url, body) => `${method} ${redactUrl(url)}${body ? ` ${body}` : ''}`;
+  const byKey = new Map(receipts.map((r) => [keyOf(r.method, r.url, r.request ? JSON.stringify(r.request) : ''), r]));
+  const fetchImpl = async (url, opts = {}) => {
+    const r = byKey.get(keyOf(opts.method || 'GET', url, opts.body || ''));
+    const text = r ? readFileSync(join(ev, `${r.sha256}.json`), 'utf8') : '{"error":"not in evidence"}';
+    return { status: r ? 200 : 404, ok: !!r, text: async () => text, headers: { get: () => null } };
+  };
+  const cg = receipts.find((r) => r.kind === 'coingecko-onchain');
+  const rpc = receipts.find((r) => r.kind === 'solana-rpc');
+  const base = cg ? cg.url.slice(0, cg.url.indexOf('/networks/')) : 'https://api.geckoterminal.com/api/v2';
+  const fetcher = new Fetcher({
+    source: { name: report.source, base, headers: {}, perMinute: 1e6 },
+    rpc: { url: rpc ? rpc.url : 'https://api.mainnet-beta.solana.com', isPublic: !receipts.some((r) => r.request?.method === 'getTokenLargestAccounts'), perMinute: 1e6 },
+    cacheDir: mkdtempSync(join(tmpdir(), 'grounded-rebuild-')),
+    mode: 'fresh',
+    fetchImpl,
+    now: () => Date.parse(report.asOf),
+    sleep: async () => {},
+  });
+  const d = await buildDossier(report.address, fetcher, { asOf: report.asOf });
+  // Keep the original fetch metadata on the replayed receipts.
+  for (const r of d.ledger.receipts) {
+    const o = receipts.find((x) => x.sha256 === r.sha256);
+    if (o) Object.assign(r, { fetchedAt: o.fetchedAt, fromCache: o.fromCache });
+  }
+  const strip = (f) => JSON.stringify({ ...f, formulaText: undefined });
+  const problems = [];
+  const a = report.ledger.facts, b = d.ledger.facts;
+  if (a.length !== b.length) problems.push(`fact count differs: report has ${a.length}, rebuild has ${b.length}`);
+  for (let i = 0; i < Math.min(a.length, b.length); i++) if (strip(a[i]) !== strip(b[i])) problems.push(`${a[i].id} differs: ${a[i].label}`);
+  if (JSON.stringify(report.signals) !== JSON.stringify(d.signals)) problems.push('signals differ');
+  const files = outDir && problems.length === 0 ? writeBundle(d, outDir, fetcher) : null;
+  return { ok: problems.length === 0, problems, facts: b.length, signals: d.signals.length, dossier: d, files };
+}

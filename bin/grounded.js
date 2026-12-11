@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, relative, basename } from 'node:path';
 import { createFetcher, buildDossier, scanPools } from '../src/index.js';
-import { writeBundle, verifyBundle } from '../src/bundle.js';
+import { writeBundle, verifyBundle, rebuildBundle } from '../src/bundle.js';
 import { renderTerminal, renderScanTerminal, renderDiffTerminal, C } from '../src/render/terminal.js';
 import { diffBundles, changeText } from '../src/diff.js';
 import { renderScanHtml } from '../src/render/scan-html.js';
@@ -19,6 +19,8 @@ Usage
                                            screen trending or newest Solana pools
   grounded verify <report.json>            re-check every figure against the saved API responses
   grounded diff <old.json> <new.json>      what changed between two verified reports of one token
+  grounded rebuild <report.json> [--out DIR]
+                                           replay the saved evidence offline and check the report regenerates exactly
   grounded serve [--port 8787]             local web UI
   grounded mcp                             MCP server on stdio (for Claude Desktop / Claude Code)
 
@@ -55,7 +57,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cmd = args._[0];
   const mode = args.offline ? 'offline' : args.fresh ? 'fresh' : 'normal';
-  const quiet = args.quiet || cmd === 'mcp';
+  const quiet = args.quiet || cmd === 'mcp' || cmd === 'rebuild';
   const fetcher = createFetcher({ mode, log: quiet ? () => {} : (m) => process.stderr.write(`${C.dim(`  · ${m}`)}\n`) });
 
   if (!cmd || args.help || cmd === 'help') return console.log(HELP);
@@ -98,6 +100,19 @@ async function main() {
     const d = diffBundles(args._[1], args._[2]);
     console.log(renderDiffTerminal(d, changeText));
     if (!d.verified.old || !d.verified.new) process.exitCode = 1;
+    return;
+  }
+  if (cmd === 'rebuild') {
+    if (!args._[1]) throw new Error('usage: grounded rebuild <report.json> [--out DIR]');
+    const r = await rebuildBundle(args._[1], { outDir: args.out });
+    if (r.ok) {
+      console.log(`${C.green(C.bold('REBUILT'))}  ${r.facts} facts and ${r.signals} signals regenerated exactly from the saved evidence, with no network`);
+      if (r.files) console.log(`${C.bold('Wrote')} ${rel(r.files.html)}  (+ report.md, report.json, evidence/)`);
+    } else {
+      console.log(`${C.red(C.bold('DIFFERENT'))}  the evidence does not regenerate this report:`);
+      for (const p of r.problems.slice(0, 20)) console.log(`  ${C.red('✗')} ${p}`);
+      process.exitCode = 1;
+    }
     return;
   }
   if (cmd === 'serve') {

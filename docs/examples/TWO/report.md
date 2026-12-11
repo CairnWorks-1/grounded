@@ -3,6 +3,10 @@
 Mint `7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump` on Solana · as of 2026-12-11T15:04:59.733Z · data: geckoterminal-public + Solana RPC · 123 facts from 5 API responses.
 Every figure is tagged [fact·source]. Sources are listed at the end; quote the tags when you repeat a figure.
 
+## In brief
+
+TwoStrangers (TWO) trades at $0.001151 [F3·S2] with a fully diluted valuation of $1.10M [F4·S2]. Its pools hold $54.1K [F6·S2] in reserves, 4.90% [F8·S2] of that valuation, with 4 [F84·S3] pool(s) holding at least $10K. CoinGecko counts 7,255 [F91·S1] holders; the 10 largest hold 19.2% [F92·S1] of supply. On Solana, the mint authority is revoked [F113·S5] and the freeze authority is revoked [F114·S5]. Its first listed pool opened 2 days [F86·S3] ago; the latest daily close is 59.9% [F123·S4] below the high of the last 3 [F121·S4] daily candles.
+
 ## Signals: 0 flag, 4 watch, 3 ok
 
 - **WATCH · Liquidity depth.** Pool liquidity is small next to the quoted valuation, so the FDV rests on thin depth. Liquidity as % of FDV: 4.90% [F8·S2]; Total reserve in pools (token-level): $54.1K [F6·S2]; Fully diluted valuation (FDV): $1.10M [F4·S2]. _Rule: flag < 2% · watch < 5% of FDV._

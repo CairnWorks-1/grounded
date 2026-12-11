@@ -3,6 +3,10 @@
 Mint `2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo` on Solana · as of 2026-12-11T15:04:53.023Z · data: geckoterminal-public + Solana RPC · 149 facts from 5 API responses.
 Every figure is tagged [fact·source]. Sources are listed at the end; quote the tags when you repeat a figure.
 
+## In brief
+
+PayPal USD (PYUSD) trades at $1.001 [F3·S2] with a fully diluted valuation of $671.60M [F4·S2]. Its pools hold $15.40M [F6·S2] in reserves, 2.29% [F8·S2] of that valuation, with 6 [F82·S3] pool(s) holding at least $10K. CoinGecko counts 59,276 [F89·S1] holders; the 10 largest hold 83.4% [F90·S1] of supply. On Solana, the mint authority is still set [F114·S5] and the freeze authority is still set [F115·S5]; the mint also carries 4 Token-2022 extension(s) that give someone extra powers. Its first listed pool opened 926 days [F84·S3] ago; the latest daily close is 3.27% [F149·S4] below the high of the last 30 [F147·S4] daily candles.
+
 ## Signals: 4 flag, 4 watch, 0 ok
 
 - **FLAG · Holder concentration.** A small group of wallets holds a large share of supply. Some may be pool vaults or exchanges; check the addresses. Supply held by top 10 holders: 83.4% [F90·S1]; Holder count: 59,276 [F89·S1]. _Rule: flag > 50% · watch > 30% held by top 10._

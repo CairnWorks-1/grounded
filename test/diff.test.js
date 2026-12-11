@@ -54,3 +54,17 @@ test('diff: refuses to compare different tokens; MCP compare_reports works', asy
   assert.equal(res.result.isError, false);
   assert.match(res.result.content[0].text, /what changed/);
 });
+
+test('rebuild: a bundle regenerates exactly from its evidence; an edited report does not', async () => {
+  const { rebuildBundle } = await import('../src/bundle.js');
+  const json = await bundle({ mint: JSON.stringify(riskyMint()) });
+  const r = await rebuildBundle(json);
+  assert.equal(r.ok, true, r.problems.join('\n'));
+  assert.ok(r.facts > 100 && r.signals > 5);
+  const report = JSON.parse(readFileSync(json, 'utf8'));
+  report.signals[0].level = report.signals[0].level === 'ok' ? 'flag' : 'ok';
+  writeFileSync(json, JSON.stringify(report));
+  const bad = await rebuildBundle(json);
+  assert.equal(bad.ok, false);
+  assert.ok(bad.problems.includes('signals differ'));
+});

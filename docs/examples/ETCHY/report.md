@@ -3,6 +3,10 @@
 Mint `GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH` on Solana · as of 2026-12-11T15:04:46.502Z · data: geckoterminal-public + Solana RPC · 144 facts from 5 API responses.
 Every figure is tagged [fact·source]. Sources are listed at the end; quote the tags when you repeat a figure.
 
+## In brief
+
+Etchy (ETCHY) trades at $0.004549 [F3·S2] with a fully diluted valuation of $3.99M [F4·S2]. Its pools hold $156.7K [F6·S2] in reserves, 3.93% [F8·S2] of that valuation, with 4 [F84·S3] pool(s) holding at least $10K. CoinGecko counts 3,918 [F91·S1] holders; the 10 largest hold 46.3% [F92·S1] of supply. On Solana, the mint authority is revoked [F109·S5] and the freeze authority is revoked [F110·S5]. Its first listed pool opened 59 days [F86·S3] ago; the latest daily close is 34.0% [F144·S4] below the high of the last 30 [F142·S4] daily candles.
+
 ## Signals: 0 flag, 3 watch, 2 ok
 
 - **WATCH · Liquidity depth.** Pool liquidity is small next to the quoted valuation, so the FDV rests on thin depth. Liquidity as % of FDV: 3.93% [F8·S2]; Total reserve in pools (token-level): $156.7K [F6·S2]; Fully diluted valuation (FDV): $3.99M [F4·S2]. _Rule: flag < 2% · watch < 5% of FDV._

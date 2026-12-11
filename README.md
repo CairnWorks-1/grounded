@@ -26,6 +26,9 @@ node bin/grounded.js report GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH
 # 2. Re-check every figure against the saved API responses
 node bin/grounded.js verify reports/ETCHY-GM8Eys/report.json
 
+#    ...or regenerate the whole report from its saved evidence, with no network
+node bin/grounded.js rebuild reports/ETCHY-GM8Eys/report.json
+
 # 3. Later: what changed since an earlier verified report? (here, the bundled sample)
 node bin/grounded.js diff docs/examples/ETCHY/report.json reports/ETCHY-GM8Eys/report.json
 
@@ -123,6 +126,8 @@ Every on-chain figure is a cited fact like any other, so the Solana RPC response
 - **Derived facts.** Ratios, sums, ages and drawdowns name a formula from a small fixed registry (`ratioPct`, `sum`, `ageDays`, `drawdownPct` and so on) and the facts they were computed from.
 - **Verification.** `grounded verify` re-hashes every saved response, resolves every pointer, compares raw values, and recomputes every formula from its verified inputs. Any edit to a number, a formula result or the evidence fails verification and names the fact.
 - **Signals** cite the facts behind them and print the rule that raised them.
+- **Reproducible.** `grounded rebuild` replays the saved responses through the same analysis code, offline, and checks that every fact and signal comes out identical. A report is a pure function of its evidence.
+- **In brief.** The plain-language summary at the top of each report is assembled from ledger facts only, so each figure in it keeps its citation.
 - **Snapshots you can compare.** `grounded diff old/report.json new/report.json` verifies both bundles, then shows how each key figure and signal moved, so a token can be tracked over time without trusting anyone's screenshots.
 
 ![Claims ledger opened at a derived figure](docs/screenshots/ledger.png)
@@ -151,7 +156,7 @@ Signals are mechanical checks, not judgments or advice. Thresholds live in `RULE
 ## Project layout
 
 ```
-bin/grounded.js        CLI (report, scan, verify, diff, serve, mcp)
+bin/grounded.js        CLI (report, scan, verify, rebuild, diff, serve, mcp)
 src/fetcher.js         HTTP client: disk cache, rate limiter, 429 backoff, receipts
 src/ledger.js          claims ledger, JSON Pointer, formula registry, verification
 src/analyze.js         the dossier and its signals
@@ -169,7 +174,7 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 36 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, and report comparison.
+`npm test` runs 38 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison and offline rebuilds.
 
 ## Limitations
 

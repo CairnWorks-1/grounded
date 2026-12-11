@@ -31,6 +31,7 @@ td.num{text-align:right;font-family:var(--mono)}.mono{font-family:var(--mono);fo
 details summary{cursor:pointer;font-weight:600;margin:4px 0 10px}
 footer{margin-top:28px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}footer b{color:var(--ink)}
 .err{color:var(--flag);font:13px var(--mono)}
+.lede p{font-size:17px;line-height:1.7;margin:0}.lede .v{font-size:15px}
 `;
 
 export function renderHtml(d, { title, verifyHint = true } = {}) {
@@ -96,6 +97,7 @@ export function renderHtml(d, { title, verifyHint = true } = {}) {
 <header>${d.imageUrl ? `<img src="${esc(d.imageUrl)}" alt="">` : ''}<div><h1>${esc(name)} <span style="color:var(--muted)">${esc(sym)}</span></h1></div></header>
 <div class="meta">mint <b>${esc(d.address)}</b><br>as of <b>${esc(d.asOf)}</b> · on-chain data: <b>${esc(d.source)}</b> + <b>Solana RPC</b> · ${L.facts.length} facts from ${L.receipts.length} API responses<br>${ATTR}${d.token.categories.length ? `<br>categories: ${d.token.categories.map((f) => `${esc(f.value)}${cite(f)}`).join(', ')}` : ''}</div>
 ${d.errors.length ? `<section><h2>Data gaps</h2>${d.errors.map((e) => `<div class="err">${esc(e)}</div>`).join('')}</section>` : ''}
+${d.summary?.length ? `<section class="lede"><h2>In brief</h2><p>${d.summary.map((parts) => parts.map((x) => (typeof x === 'string' ? esc(x) : x.cite ? cite(x.cite) : val(x))).join('')).join(' ')}</p></section>` : ''}
 <section><h2>Signals</h2><div class="tally"><span class="t-flag">${counts.flag} flag</span><span class="t-watch">${counts.watch} watch</span><span class="t-ok">${counts.ok} ok</span></div>${sigHtml || '<p class="note">Not enough data to raise signals.</p>'}</section>
 <section><h2>Market and liquidity</h2><div class="grid">${cell('Price', d.market.price)}${cell('FDV', d.market.fdv)}${cell('Market cap', d.market.mcap)}${cell('Total reserve in pools', d.market.liq)}${cell('Liquidity as % of FDV', d.market.liqFdv)}${cell('24h volume', d.market.vol24)}${cell('24h volume ÷ liquidity', d.market.turnover)}${cell('Days since first pool', p.age)}${cell('Deepest pool share', p.topShare)}${cell(`Pools ≥ $${RULES.minPoolLiquidityUsd / 1000}K liquidity`, p.deepCount)}${cell('Price spread, deep pools', p.spread)}${cell('Deepest pool 24h buyers', p.tx.buyers)}${cell('Deepest pool 24h sellers', p.tx.sellers)}</div></section>
 <section><h2>Holders</h2><div class="grid">${cell('Holder count', h.holders)}${cell('Top 10 hold', h.top10)}${cell('Developer wallet holds', h.devPct)}${cell('GeckoTerminal score', d.trust.gtScore)}${d.chain?.top10Accounts ? cell('10 largest token accounts (on-chain)', d.chain.top10Accounts) : ''}</div>${holderBar}<p class="note">Holder data last updated ${val(h.holdersUpdated)}. Top holders can include liquidity-pool vaults, exchanges and burn addresses.${d.chain?.top10Accounts ? ' The on-chain figure counts token accounts, not wallets, read with getTokenLargestAccounts.' : ' Set SOLANA_RPC_URL to your own RPC node to add an on-chain top-10 cross-check.'}</p></section>

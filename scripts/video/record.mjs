@@ -32,6 +32,7 @@ const node = process.execPath;
 capture('report', `node bin/grounded.js report ${HERO} --fresh --quiet`, node, ['bin/grounded.js', 'report', HERO, '--fresh', '--quiet']);
 const reportJson = `reports/ETCHY-${HERO.slice(0, 6)}/report.json`;
 capture('verify', `node bin/grounded.js verify ${reportJson}`, node, ['bin/grounded.js', 'verify', reportJson]);
+capture('rebuild', `node bin/grounded.js rebuild ${reportJson}`, node, ['bin/grounded.js', 'rebuild', reportJson]);
 // Tamper with one figure (the FDV) in a copy of the report, then verify the copy.
 const rj = JSON.parse(readFileSync(join(ROOT, reportJson), 'utf8'));
 const fdv = rj.ledger.facts.find((f) => f.label.startsWith('Fully diluted'));
@@ -222,7 +223,9 @@ await termScene([
 ]);
 await termScene([
   { caption: 'The report bundle keeps every API response byte for byte. verify re-checks the whole report offline.' },
-  { run: 'verify', hold: 4.5 },
+  { run: 'verify', hold: 3.5 },
+  { caption: 'rebuild goes further: it replays the saved responses offline and regenerates every fact and signal exactly.' },
+  { run: 'rebuild', hold: 4 },
   { caption: 'Now forge one number: change the FDV in a copy of the report.' },
   { run: 'sed', hold: 0.6 },
   { run: 'tamper', hold: 1 },
@@ -238,7 +241,9 @@ await termScene([
 await navigate(`http://127.0.0.1:${UI_PORT}/report?address=${HERO}`);
 await still('report');
 await caption('The same report as a web page (grounded serve) or a self-contained HTML file to share.');
-await shot(4.5);
+await shot(3.5);
+await caption('It opens with a brief assembled only from cited facts: every number keeps its citation chip.');
+await shot(4);
 await caption('Signals first, each with its figures, citation chips and the exact rule that raised it.');
 await smoothScroll(await yOf('Signals', 20), 1);
 await shot(3.5);

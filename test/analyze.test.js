@@ -130,3 +130,16 @@ test('with the public RPC endpoint, the rate-limited largest-accounts call is sk
   await buildDossier(MINT, testFetcher({ calls }), { asOf: AS_OF });
   assert.ok(!calls.some((c) => c.opts.body && JSON.parse(c.opts.body).method === 'getTokenLargestAccounts'));
 });
+
+test('the summary uses only ledger facts for its figures', async () => {
+  const d = await buildDossier(MINT, testFetcher(), { asOf: AS_OF });
+  assert.ok(d.summary.length >= 4);
+  for (const parts of d.summary) {
+    for (const x of parts) {
+      if (typeof x === 'string') {
+        if (!x.includes('at least')) assert.doesNotMatch(x, /\d[\d,.]*\s*(%|K\b|M\b|B\b)/, `literal figure in summary text: ${x}`);
+      } else assert.ok(d.ledger.fact((x.cite || x).id), 'summary references a fact that is not in the ledger');
+    }
+  }
+  assert.match(renderMarkdown(d), /## In brief\n\nTwoStrangers \(TWO\) trades at \$[\d.]+ \[F3·S2\]/);
+});

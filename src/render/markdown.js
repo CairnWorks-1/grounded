@@ -14,6 +14,7 @@ export function renderMarkdown(d, { ledger = true } = {}) {
   out.push(`Mint \`${d.address}\` on Solana · as of ${d.asOf} · data: ${d.source} + Solana RPC · ${L.facts.length} facts from ${L.receipts.length} API responses.`);
   out.push('Every figure is tagged [fact·source]. Sources are listed at the end; quote the tags when you repeat a figure.');
   if (d.errors.length) out.push('', `Data gaps: ${d.errors.join('; ')}`);
+  if (d.summary?.length) out.push('', '## In brief', '', d.summary.map((parts) => parts.map((x) => (typeof x === 'string' ? x : x.cite ? ` [${x.cite.id}·${sourceTag(L, x.cite)}]` : t(x))).join('')).join(' '));
   out.push('', `## Signals: ${c.flag} flag, ${c.watch} watch, ${c.ok} ok`, '');
   for (const s of [...d.signals].sort((a, b) => order[a.level] - order[b.level])) {
     out.push(`- **${LEVEL_LABEL[s.level]} · ${s.title}.** ${s.text} ${s.facts.map((id) => `${L.fact(id).label}: ${t(L.fact(id))}`).join('; ')}. _Rule: ${s.rule}._`);

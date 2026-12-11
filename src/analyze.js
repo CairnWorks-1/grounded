@@ -228,10 +228,25 @@ export async function buildDossier(address, fetcher, { asOf } = {}) {
   if (turnover && turnover.value > RULES.turnover.watch) sig('watch', 'Volume far above depth', 'Daily volume is many times the pool depth. That can mean bot or wash trading as well as real interest.', [turnover, vol24, liq], `watch > ${RULES.turnover.watch}× liquidity per day`);
   if (history?.drawdown && history.drawdown.value > RULES.drawdown.watch) sig('watch', 'Deep drawdown', 'The latest close is far below the high of the window.', [history.drawdown, history.high, history.lastClose], `watch > ${RULES.drawdown.watch}% below the window high`);
 
+  // ---- A plain-language summary built only from facts (segments are text or fact references)
+  const summary = [];
+  const say = (...parts) => { if (parts.every((x) => x !== null && x !== undefined)) summary.push(parts); };
+  const tokenName = `${name?.value || 'This token'}${symbol?.value ? ` (${symbol.value})` : ''}`;
+  if (price && fdv) say(`${tokenName} trades at `, price, ' with a fully diluted valuation of ', fdv, '.');
+  if (liq && liqFdv) say('Its pools hold ', liq, ' in reserves, ', liqFdv, ' of that valuation', ...(deepCount ? [', with ', deepCount, ` pool(s) holding at least $${RULES.minPoolLiquidityUsd / 1000}K.`] : ['.']));
+  if (holders && top10) say('CoinGecko counts ', holders, ' holders; the 10 largest hold ', top10, ' of supply.');
+  if (chain?.mintRevoked && chain?.freezeRevoked) {
+    const risky = chain.extensions.filter((e) => e.level !== 'info');
+    say('On Solana, the mint authority is ', chain.mintRevoked.value ? 'revoked' : 'still set', { cite: chain.mintRevoked }, ' and the freeze authority is ', chain.freezeRevoked.value ? 'revoked' : 'still set', { cite: chain.freezeRevoked },
+      risky.length ? `; the mint also carries ${risky.length} Token-2022 extension(s) that give someone extra powers.` : '.');
+  }
+  if (age) say('Its first listed pool opened ', age, ' ago', ...(history?.drawdown && history?.days ? ['; the latest daily close is ', history.drawdown, ' below the high of the last ', history.days, ' daily candles.'] : ['.']));
+
   return {
     address,
     network: NET,
     asOf: ledger.asOf,
+    summary,
     source: fetcher.source.name,
     imageUrl,
     token: { name, symbol, coinId, categories: catFacts.filter(Boolean) },
