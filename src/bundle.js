@@ -5,24 +5,10 @@ import { join, dirname } from 'node:path';
 import { renderHtml } from './render/html.js';
 import { renderMarkdown } from './render/markdown.js';
 import { verifyLedger } from './ledger.js';
-import { summarize, RULES } from './analyze.js';
+import { dossierJson } from './report-json.js';
+import { sha256 } from './fetcher.js';
 
-export function dossierJson(d) {
-  return {
-    tool: 'grounded',
-    version: 1,
-    address: d.address,
-    network: d.network,
-    asOf: d.asOf,
-    source: d.source,
-    token: { name: d.token.name?.value ?? null, symbol: d.token.symbol?.value ?? null },
-    summary: summarize(d),
-    signals: d.signals,
-    errors: d.errors,
-    rules: RULES,
-    ledger: d.ledger.toJSON(),
-  };
-}
+export { dossierJson };
 
 export function writeBundle(d, outDir, fetcher) {
   mkdirSync(join(outDir, 'evidence'), { recursive: true });
@@ -37,10 +23,12 @@ export function writeBundle(d, outDir, fetcher) {
 export function verifyBundle(reportJsonPath) {
   const report = JSON.parse(readFileSync(reportJsonPath, 'utf8'));
   const ev = join(dirname(reportJsonPath), 'evidence');
+  // A single-file bundle (downloaded from the web app) carries its evidence inline.
   const result = verifyLedger(report.ledger, (sha) => {
+    if (report.evidence) return report.evidence[sha] ?? null;
     const f = join(ev, `${sha}.json`);
     return existsSync(f) ? readFileSync(f, 'utf8') : null;
-  });
+  }, sha256);
   // Signals may only reference facts that exist in the ledger.
   const ids = new Set(report.ledger.facts.map((f) => f.id));
   for (const s of report.signals) for (const id of s.facts) if (!ids.has(id)) result.problems.push(`signal "${s.title}" cites unknown fact ${id}`);
@@ -65,7 +53,7 @@ export async function rebuildBundle(reportJsonPath, { outDir } = {}) {
   const byKey = new Map(receipts.map((r) => [keyOf(r.method, r.url, r.request ? JSON.stringify(r.request) : ''), r]));
   const fetchImpl = async (url, opts = {}) => {
     const r = byKey.get(keyOf(opts.method || 'GET', url, opts.body || ''));
-    const text = r ? readFileSync(join(ev, `${r.sha256}.json`), 'utf8') : '{"error":"not in evidence"}';
+    const text = r ? (report.evidence?.[r.sha256] ?? readFileSync(join(ev, `${r.sha256}.json`), 'utf8')) : '{"error":"not in evidence"}';
     return { status: r ? 200 : 404, ok: !!r, text: async () => text, headers: { get: () => null } };
   };
   const cg = receipts.find((r) => r.kind === 'coingecko-onchain');

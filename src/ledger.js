@@ -3,7 +3,6 @@
 //  - a "derived" fact names a formula from FORMULAS and the facts it was computed from.
 // verifyLedger() re-reads the saved response bodies, checks their SHA-256, resolves every
 // pointer and recomputes every derived value, so nothing in a report can be invented.
-import { sha256 } from './fetcher.js';
 
 /** RFC 6901 JSON Pointer lookup. Returns undefined when the path does not exist. */
 export function getPointer(obj, pointer) {
@@ -106,8 +105,10 @@ const close = (a, b) => {
  * Verify a serialized ledger against raw response bodies.
  * @param {{receipts:object[], facts:object[]}} ledgerJson
  * @param {(sha:string)=>string|null} readBody returns the exact response text for a hash, or null
+ * @param {(text:string)=>string} sha256 hex SHA-256 of a string (injected so this module runs in browsers too)
  */
-export function verifyLedger(ledgerJson, readBody) {
+export function verifyLedger(ledgerJson, readBody, sha256) {
+  if (typeof sha256 !== 'function') throw new Error('verifyLedger needs a sha256 function');
   const problems = [];
   const bodies = new Map();
   for (const r of ledgerJson.receipts) {

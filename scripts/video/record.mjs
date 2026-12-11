@@ -85,17 +85,12 @@ card('title', `<div class="k">Long Tail · CoinGecko API hackathon on Solana</di
 card('problem', `<div class="k">The problem</div><h2 style="font-size:40px">A token page shows you numbers.<br>It rarely shows where each number came from,<br>or whether the chain agrees.</h2><p>Grounded tags every figure with the API response it came from <span class="chip">S2</span>, keeps the raw responses, and can re-check the whole report.</p>`);
 card('end', `<div class="k">Grounded · open source (MIT) · by Cairn Works</div><h1 style="font-size:60px">Every figure, with its receipt.</h1><p>Runs with no API key (public GeckoTerminal API), a free CoinGecko Demo key, or a Pro / Analyst key.</p><p style="margin-top:22px"><b>Powered by CoinGecko API</b> · on-chain data provided by GeckoTerminal. Research tool, not financial advice.</p>`);
 
-// ---------- 3. Browser + server
-const server = spawn(node, ['bin/grounded.js', 'serve', '--port', String(UI_PORT), '--quiet'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'inherit'] });
+// ---------- 3. Browser + a static file server for the web app (web/ imports ../src/)
+const { startStaticServer } = await import('../../src/static-server.js');
+const server = await startStaticServer(ROOT, { port: UI_PORT });
+
 const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${join(WORK, 'chrome')}`, 'about:blank'], { stdio: 'ignore' });
 await sleep(2500);
-
-// Warm the server cache so page loads are quick (these are real API calls).
-for (const u of [`/report?address=${HERO}`, `/report?address=${PYUSD}`, '/scan?list=trending&limit=8']) {
-  const t = Date.now();
-  await fetch(`http://127.0.0.1:${UI_PORT}${u}`);
-  console.error(`warmed ${u} in ${Date.now() - t} ms`);
-}
 
 const target = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/new?about:blank`, { method: 'PUT' })).json();
 const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -127,6 +122,18 @@ async function navigate(url) {
     if(!document.getElementById('cursor')){const k=document.createElement('div');k.id='cursor';k.style.display='none';k.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 2l7 19 2.5-8.5L21 10z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>';document.body.appendChild(k);}
     document.fonts && document.fonts.ready; return true;})()`);
   await sleep(300);
+}
+// Open the static web app and wait until it has finished its (real, rate-limited) API calls.
+async function openApp(query) {
+  const t = Date.now();
+  await navigate(`http://127.0.0.1:${UI_PORT}/web/?${query}`);
+  for (let i = 0; i < 360; i++) {
+    const log = await evaluate(`document.getElementById('log') ? document.getElementById('log').textContent : ''`);
+    if (/\n?done: /.test(log) || /error: /.test(log)) break;
+    await sleep(500);
+  }
+  await sleep(1500); // images and layout
+  console.error(`web app ${query} ready in ${Date.now() - t} ms`);
 }
 const caption = (text) => evaluate(`document.getElementById('cap').textContent=${JSON.stringify(text)}`);
 
@@ -238,12 +245,13 @@ await termScene([
   { caption: 'Both bundles are verified first, and every before and after figure keeps its citation.', hold: 4 },
 ]);
 
-await navigate(`http://127.0.0.1:${UI_PORT}/report?address=${HERO}`);
+await openApp(`address=${HERO}`);
+await caption('No install needed: the same code runs as a static web page, live against the keyless API.');
+await shot(4.5);
+await smoothScroll(await yOf('In brief', 230), 1);
 await still('report');
-await caption('The same report as a web page (grounded serve) or a self-contained HTML file to share.');
-await shot(3.5);
 await caption('It opens with a brief assembled only from cited facts: every number keeps its citation chip.');
-await shot(4);
+await shot(4.5);
 await caption('Signals first, each with its figures, citation chips and the exact rule that raised it.');
 await smoothScroll(await yOf('Signals', 20), 1);
 await shot(3.5);
@@ -262,7 +270,7 @@ const sel = '.cell:nth-child(5) .cite';
 if (await moveCursorTo(sel)) {
   await shot(0.6);
   await evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`);
-  await sleep(400);
+  await sleep(1200);
   await evaluate(`document.getElementById('cursor').style.display='none'`);
   await still('ledger');
   await caption('...and the claims ledger opens at that fact: its formula and inputs, each traced to a source and JSON Pointer.');
@@ -272,7 +280,7 @@ await caption('Sources: each request, when it was fetched, and the SHA-256 of th
 await smoothScroll(await yOf('Sources'), 1.2);
 await shot(4);
 
-await navigate(`http://127.0.0.1:${UI_PORT}/report?address=${PYUSD}`);
+await openApp(`address=${PYUSD}`);
 await caption('Token-2022 powers show up too. PayPal USD, a regulated stablecoin, carries several.');
 await smoothScroll(await yOf('Signals', 20), 0.6);
 await shot(4.5);
@@ -282,11 +290,12 @@ await shot(5);
 await caption('Grounded shows who holds which powers. Whether that is acceptable is the reader’s call.');
 await shot(3.5);
 
-await navigate(`http://127.0.0.1:${UI_PORT}/scan?list=trending&limit=8`);
+await openApp('scan=trending');
+await smoothScroll(await yOf('What the screen says', 150), 0.8);
 await still('scan');
 await caption('Screen: today’s trending Solana pools, each checked for holders, liquidity and on-chain authorities.');
 await shot(4.5);
-await smoothScroll(240, 1);
+await smoothScroll((await evaluate('window.scrollY')) + 240, 1);
 await caption('Every cell is cited, so the screen is as checkable as a full report.');
 await shot(4);
 
@@ -303,7 +312,7 @@ await cardScene('end', [{ caption: '', hold: 5.5 }]);
 
 ws.close();
 chrome.kill();
-server.kill();
+server.close();
 
 // ---------- 5. Stitch
 const list = frames.map((f) => `file '${f.file}'\nduration ${f.seconds.toFixed(3)}`).join('\n') + `\nfile '${frames.at(-1).file}'\n`;

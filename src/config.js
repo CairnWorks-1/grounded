@@ -68,12 +68,4 @@ export function cacheDir(env = process.env) {
   return env.GROUNDED_CACHE_DIR || join(process.cwd(), '.grounded-cache');
 }
 
-/** Time-to-live per endpoint family, in seconds. */
-export const TTL = {
-  tokenInfo: 15 * 60,
-  token: 2 * 60,
-  pools: 2 * 60,
-  ohlcv: 15 * 60,
-  list: 2 * 60,
-  rpc: 2 * 60,
-};
+export { TTL } from './ttl.js';

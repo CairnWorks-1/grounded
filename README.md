@@ -4,7 +4,9 @@
 
 Give Grounded a Solana mint address. It pulls CoinGecko's on-chain data (pools, liquidity, holders, authorities, OHLCV) and reads the token's mint account straight from Solana. It then runs a set of published checks and writes a report in which **every number is cited to the API response it came from**. The raw responses are saved byte for byte, and `grounded verify` re-checks the whole report offline. A figure cannot be invented or edited without verification failing.
 
-It runs as a CLI, a local web UI, and an MCP server, so Claude Desktop, Claude Code or any MCP client can write memos from cited facts using the reader's own model. **No API key is needed** to try it.
+It runs as a static web app (no backend), a CLI, and an MCP server, so Claude Desktop, Claude Code or any MCP client can write memos from cited facts using the reader's own model. **No API key is needed** to try it.
+
+**Live demo:** https://cairnworks-1.github.io/grounded/web/ (paste any Solana mint address; a report takes 20 to 30 seconds on the keyless API). Example: [Etchy](https://cairnworks-1.github.io/grounded/web/?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH).
 
 ![Report: signals with citation chips](docs/screenshots/report.png)
 
@@ -32,8 +34,10 @@ node bin/grounded.js rebuild reports/ETCHY-GM8Eys/report.json
 # 3. Later: what changed since an earlier verified report? (here, the bundled sample)
 node bin/grounded.js diff docs/examples/ETCHY/report.json reports/ETCHY-GM8Eys/report.json
 
-# 4. The web UI: paste any mint address
-node bin/grounded.js serve          # then open http://localhost:8787
+# 4. The web app (the same page as the live demo), served locally
+node bin/grounded.js web            # then open http://localhost:8788/web/
+#    or the Node-rendered UI, which also uses your API keys
+node bin/grounded.js serve          # http://localhost:8787
 
 # 5. Screen today's trending (or newest) Solana pools
 node bin/grounded.js scan --list trending --limit 8 --out reports/scan.html
@@ -117,7 +121,7 @@ Grounded reads the token's **mint account directly from a Solana RPC node** (`ge
 - surfaces **Token-2022 extensions** that market data does not show, and explains each one: permanent delegate, transfer fee (with its rate and authority), transfer hook, pausable, default-frozen accounts, non-transferable, mint close authority and others. Unknown extensions are shown rather than hidden;
 - with `SOLANA_RPC_URL` set to your own node, reads `getTokenLargestAccounts` and computes the share of supply in the 10 largest token accounts, as an on-chain check on CoinGecko's holder data.
 
-Every on-chain figure is a cited fact like any other, so the Solana RPC response is saved and verified too.
+Every on-chain figure is a cited fact like any other, so the Solana RPC response is saved and verified too. The browser app reads mint accounts through a public node that allows browser requests (`solana-rpc.publicnode.com`), because the public mainnet-beta endpoint refuses them.
 
 ## How grounding works
 
@@ -128,6 +132,7 @@ Every on-chain figure is a cited fact like any other, so the Solana RPC response
 - **Signals** cite the facts behind them and print the rule that raised them.
 - **Reproducible.** `grounded rebuild` replays the saved responses through the same analysis code, offline, and checks that every fact and signal comes out identical. A report is a pure function of its evidence. (Rebuild runs today's code, so a bundle made by another version of Grounded may not rebuild identically; `verify` does not depend on the version.)
 - **In brief.** The plain-language summary at the top of each report is assembled from ledger facts only, so each figure in it keeps its citation.
+- **In the browser too.** The web app runs the same analysis code client-side and offers a single-file bundle (report plus every raw response) that `grounded verify`, `rebuild` and `diff` accept.
 - **Snapshots you can compare.** `grounded diff old/report.json new/report.json` verifies both bundles, then shows how each key figure and signal moved, so a token can be tracked over time without trusting anyone's screenshots.
 
 ![Claims ledger opened at a derived figure](docs/screenshots/ledger.png)
@@ -156,7 +161,8 @@ Signals are mechanical checks, not judgments or advice. Thresholds live in `RULE
 ## Project layout
 
 ```
-bin/grounded.js        CLI (report, scan, verify, rebuild, diff, serve, mcp)
+bin/grounded.js        CLI (report, scan, verify, rebuild, diff, web, serve, mcp)
+web/                   static web app (GitHub Pages); imports ../src/
 src/fetcher.js         HTTP client: disk cache, rate limiter, 429 backoff, receipts
 src/ledger.js          claims ledger, JSON Pointer, formula registry, verification
 src/analyze.js         the dossier and its signals
@@ -164,7 +170,9 @@ src/solana.js          mint parsing and Token-2022 extension notes
 src/scan.js            trending and new pool screen
 src/diff.js            compare two verified bundles
 src/render/            HTML, Markdown and terminal renderers
-src/serve.js           local web UI (node:http)
+src/serve.js           Node-rendered web UI (node:http)
+src/browser-fetcher.js browser client: Web Crypto hashes, session cache, single-file bundles
+src/static-server.js   serves web/ locally (`grounded web`)
 src/mcp.js             MCP server over stdio
 test/                  node:test suite; fixtures are real recorded API responses
 scripts/mcp-demo.mjs   drives the MCP server as a client would
@@ -174,7 +182,7 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 39 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison and offline rebuilds.
+`npm test` runs 43 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison, offline rebuilds, and the browser client (Web Crypto hashes, session cache, single-file bundles the CLI verifies).
 
 ## Limitations
 

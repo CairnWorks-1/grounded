@@ -2,7 +2,7 @@
 // Signals are rule-based and the rule text travels with the signal, so a reader can see
 // exactly why something was raised. These are research signals, not recommendations.
 import { Ledger } from './ledger.js';
-import { TTL } from './config.js';
+import { TTL } from './ttl.js';
 import { parseMint, isSolanaAddress } from './solana.js';
 
 /** Thresholds for every signal. Shown in reports and documented in the README. */

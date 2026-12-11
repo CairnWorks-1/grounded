@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grounded · cited due diligence for Solana tokens</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Paste a Solana mint address and get a due-diligence report where every figure is cited to the CoinGecko or Solana RPC response it came from.">
+<style>
+  .app form{display:flex;gap:10px;margin:18px 0 10px}
+  .app input{flex:1;font:15px ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:12px 14px;border:1px solid #e2ddcf;border-radius:8px;background:#fff;min-width:0}
+  .app button,.btn{font:600 14px system-ui,sans-serif;padding:11px 16px;border-radius:8px;border:1px solid #0f5f5c;background:#0f5f5c;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.alt{background:#fff;color:#0f5f5c}
+  .app button:disabled{opacity:.5;cursor:wait}
+  #log{font:12.5px ui-monospace,Menlo,monospace;color:#6b675c;white-space:pre-wrap;max-height:140px;overflow:auto;margin:8px 0}
+  #tools{display:none;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+  .lead{max-width:720px;font-size:17px}
+  .examples a{margin-right:10px}
+  #out{margin-top:26px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="kicker">Grounded · live in your browser · no key, no backend</div>
+  <h1>Every figure, with its receipt.</h1>
+  <p class="lead">Paste a Solana token mint address. Grounded fetches CoinGecko on-chain data and the token's mint account on Solana, runs published checks, and cites the exact API response behind every number.</p>
+  <form id="f"><input id="addr" name="address" placeholder="Solana mint address" autocomplete="off" spellcheck="false" required pattern="[1-9A-HJ-NP-Za-km-z]{32,44}"><button id="go">Build report</button></form>
+  <p class="note examples">Try: <a href="?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH">Etchy</a><a href="?address=2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PayPal USD</a><a href="?address=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">Jupiter</a><a href="?scan=trending">Screen trending pools</a></p>
+  <div id="log"></div>
+  <div id="tools"><button class="btn" id="dl">Download verifiable bundle (.json)</button><button class="btn alt" id="md">Copy as Markdown</button><a class="btn alt" id="link" href="#">Link to this report</a></div>
+</div>
+<div id="out"></div>
+<footer><b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a> · mint accounts via a public Solana RPC node. Uses the keyless public API (about 12 calls a minute), so a report takes 20 to 30 seconds. Verify a downloaded bundle with <code>node bin/grounded.js verify &lt;file&gt;.json</code>. Grounded is an open-source research tool by Cairn Works; it is not financial advice.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

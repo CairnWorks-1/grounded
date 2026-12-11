@@ -2,7 +2,7 @@
 // holder concentration (CoinGecko token info) and mint/freeze authorities (one Solana RPC call
 // for all mints). Every cell is a ledger fact, so the screen is as checkable as a full report.
 import { Ledger } from './ledger.js';
-import { TTL } from './config.js';
+import { TTL } from './ttl.js';
 import { parseMint } from './solana.js';
 import { RULES } from './analyze.js';
 

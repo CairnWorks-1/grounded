@@ -7,18 +7,8 @@ import { join } from 'node:path';
 
 export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 
-/** Remove credentials from a URL before it is shown or stored in a receipt. */
-export function redactUrl(url) {
-  try {
-    const u = new URL(url);
-    for (const k of [...u.searchParams.keys()]) {
-      if (/^(api[-_]?key|apikey|key|access[-_]?token|secret|x[-_]cg[-_].*)$/i.test(k)) u.searchParams.set(k, 'REDACTED');
-    }
-    return u.toString();
-  } catch {
-    return url;
-  }
-}
+export { redactUrl } from './redact.js';
+import { redactUrl } from './redact.js';
 
 export class RateLimiter {
   constructor(perMinute, { now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {

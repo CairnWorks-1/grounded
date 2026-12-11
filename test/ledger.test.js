@@ -48,7 +48,7 @@ test('identical responses are registered once', () => {
 
 test('verifyLedger passes on untouched evidence', () => {
   const { l, body } = sample();
-  const v = verifyLedger(JSON.parse(JSON.stringify(l)), () => body);
+  const v = verifyLedger(JSON.parse(JSON.stringify(l)), () => body, sha256);
   assert.equal(v.ok, true, v.problems.join('\n'));
   assert.equal(v.checked, 5);
 });
@@ -58,17 +58,17 @@ test('verifyLedger catches an edited figure, an edited formula result and edited
   const json = JSON.parse(JSON.stringify(l));
   json.facts[0].raw = '2000000';
   json.facts[0].value = 2000000;
-  assert.match(verifyLedger(json, () => body).problems.join(), /F1: \/data\/attributes\/fdv_usd/);
+  assert.match(verifyLedger(json, () => body, sha256).problems.join(), /F1: \/data\/attributes\/fdv_usd/);
 
   const json2 = JSON.parse(JSON.stringify(l));
   json2.facts[2].value = 9.9;
-  assert.match(verifyLedger(json2, () => body).problems.join(), /F3: recomputed 2.5/);
+  assert.match(verifyLedger(json2, () => body, sha256).problems.join(), /F3: recomputed 2.5/);
 
-  const v3 = verifyLedger(JSON.parse(JSON.stringify(l)), () => body.replace('25000', '95000'));
+  const v3 = verifyLedger(JSON.parse(JSON.stringify(l)), () => body.replace('25000', '95000'), sha256);
   assert.equal(v3.ok, false);
   assert.match(v3.problems[0], /SHA-256 mismatch/);
 
-  const v4 = verifyLedger(JSON.parse(JSON.stringify(l)), () => null);
+  const v4 = verifyLedger(JSON.parse(JSON.stringify(l)), () => null, sha256);
   assert.match(v4.problems[0], /evidence file missing/);
 });
 

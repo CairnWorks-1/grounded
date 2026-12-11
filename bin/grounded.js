@@ -9,6 +9,8 @@ import { diffBundles, changeText } from '../src/diff.js';
 import { renderScanHtml } from '../src/render/scan-html.js';
 import { renderScanMarkdown } from '../src/render/markdown.js';
 import { startServer } from '../src/serve.js';
+import { startStaticServer } from '../src/static-server.js';
+import { fileURLToPath } from 'node:url';
 import { runStdio } from '../src/mcp.js';
 
 const HELP = `grounded: cited due-diligence reports for long-tail Solana tokens (CoinGecko on-chain data + Solana RPC)
@@ -21,7 +23,8 @@ Usage
   grounded diff <old.json> <new.json>      what changed between two verified reports of one token
   grounded rebuild <report.json> [--out DIR]
                                            replay the saved evidence offline and check the report regenerates exactly
-  grounded serve [--port 8787]             local web UI
+  grounded web [--port 8788]               the static browser app (web/), served locally
+  grounded serve [--port 8787]             local web UI rendered by Node (supports API keys)
   grounded mcp                             MCP server on stdio (for Claude Desktop / Claude Code)
 
 Options
@@ -113,6 +116,12 @@ async function main() {
       for (const p of r.problems.slice(0, 20)) console.log(`  ${C.red('✗')} ${p}`);
       process.exitCode = 1;
     }
+    return;
+  }
+  if (cmd === 'web') {
+    const port = Number(args.port || 8788);
+    await startStaticServer(join(dirname(fileURLToPath(import.meta.url)), '..'), { port });
+    console.log(`Grounded web app: http://localhost:${port}/web/  (runs in your browser against the keyless public API)`);
     return;
   }
   if (cmd === 'serve') {

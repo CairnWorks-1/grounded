@@ -24,7 +24,7 @@ https://github.com/CairnWorks-1/grounded
 ## 3. Project name and one-line pitch
 
 ```
-Grounded: due-diligence reports for long-tail Solana tokens where every figure is cited to the CoinGecko or Solana RPC response it came from, and the whole report can be re-verified offline.
+Grounded: due-diligence reports for long-tail Solana tokens where every figure is cited to the CoinGecko or Solana RPC response it came from, and the whole report can be re-verified offline. Live demo, no key: https://cairnworks-1.github.io/grounded/web/
 ```
 
 ## 4. What role does Coingecko API play in your project?
@@ -60,7 +60,7 @@ The on-chain endpoints are excellent for long-tail work: token info alone (holde
 ## Notes for the form
 
 - **Why this track.** The track asks for research tools and reports people read and share, and for insight that is "original and accurate". Grounded's output is a report meant to be read and shared, and its distinctive feature is that accuracy can be proven: every figure is traceable and the bundle is verifiable. It also ships an MCP server, but the product is the report, so Analytics fits better than AI Agents under the track guidance ("If people mainly read what it produces, enter Analytics").
-- **Live demo link.** The form has no separate field. Sample reports are in `docs/examples/` and can be served with GitHub Pages (see SUBMIT.md). The README's quickstart runs with no key.
+- **Live demo link.** The form has no separate field, so the link is in the pitch (field 3) and at the top of the README. It works once GitHub Pages is on (SUBMIT.md, step 3). The web app is static and calls the keyless API from the reader's browser, as the FAQ allows ("A static site that calls the API, with caching, is fine").
 - **Built during the hackathon.** Grounded is a new project written from scratch in December 2026. There is no earlier codebase.
 - **AI-assistance disclosure (also in the README).** Cairn Works is a small studio whose code is written by an AI coding agent (Anthropic's Claude, in Claude Code) under human direction. The design, code, tests, documentation and demo video were produced that way. The demo video shows real runs against the live APIs, recorded with a headless browser and rendered with ffmpeg; its captions were written for the video and no figures were edited. The hackathon encourages AI tools.
 - **Not financial advice.** Grounded is presented as a data and research tool. Signals are mechanical checks against published thresholds.

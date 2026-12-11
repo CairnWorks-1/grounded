@@ -2,11 +2,11 @@
 import { CSS } from './html.js';
 import { fmtValue, esc, sourceTag, shortAddr } from '../format.js';
 
-export function renderScanHtml(s, { linkReports = false } = {}) {
+export function renderScanHtml(s, { linkReports = false, reportHref = (a) => `/report?address=${a}` } = {}) {
   const L = s.ledger;
   const cell = (f) => (f ? `<span class="v">${esc(fmtValue(f))}</span><a class="cite" href="#${f.id}" title="${esc(f.kind === 'cited' ? `${f.id} · ${f.source} ${f.pointer}` : `${f.id} · ${f.formulaText}`)}">${esc(sourceTag(L, f))}</a>` : '<span class="note">n/a</span>');
   const auth = (f) => (!f ? '<span class="note">n/a</span>' : `<span class="v" style="color:${f.value === null ? 'var(--ok)' : 'var(--flag)'}">${f.value === null ? 'revoked' : 'LIVE'}</span><a class="cite" href="#${f.id}">${esc(sourceTag(L, f))}</a>`);
-  const rows = s.rows.map((r) => `<tr><td><b>${esc(r.symbol?.value || shortAddr(r.address))}</b><div class="mono note">${linkReports ? `<a href="/report?address=${esc(r.address)}">${esc(shortAddr(r.address))} · full report</a>` : esc(shortAddr(r.address))}</div></td>
+  const rows = s.rows.map((r) => `<tr><td><b>${esc(r.symbol?.value || shortAddr(r.address))}</b><div class="mono note">${linkReports ? `<a href="${esc(reportHref(r.address))}">${esc(shortAddr(r.address))} · full report</a>` : esc(shortAddr(r.address))}</div></td>
     <td class="num">${cell(r.reserve)}</td><td class="num">${cell(r.fdv)}</td><td class="num">${cell(r.liqFdv)}</td><td class="num">${cell(r.age)}</td><td class="num">${cell(r.holders)}</td><td class="num">${cell(r.top10)}</td><td>${auth(r.mintAuth)}</td><td>${auth(r.freezeAuth)}</td>
     <td>${r.flags.length ? r.flags.map((x) => `<span class="badge t-flag" style="padding:3px 6px;margin:0 4px 4px 0;display:inline-block">${esc(x)}</span>`).join('') : '<span class="badge t-ok" style="padding:3px 6px;display:inline-block">none</span>'}</td></tr>`).join('');
   const ledgerRows = L.facts.map((f) => `<tr id="${f.id}"><td class="mono"><b>${f.id}</b></td><td>${esc(f.label)}</td><td class="mono">${esc(fmtValue(f))}</td><td class="mono">${f.kind === 'cited' ? `${f.source} ${esc(f.pointer)}` : `${esc(f.formula)}(${f.inputs.join(', ')})`}</td></tr>`).join('');
