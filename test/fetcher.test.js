@@ -14,6 +14,23 @@ test('rate limiter spaces calls to the per-minute budget', async () => {
   assert.equal(await rl.take(), 0);
 });
 
+test('rate limiter burst: the first calls go out together, the long-run rate stays at the budget', async () => {
+  let t = 0;
+  const waits = [];
+  const rl = new RateLimiter(12, { burst: 4, now: () => t, sleep: async (ms) => { waits.push(ms); t += ms; } });
+  for (let k = 0; k < 4; k++) await rl.take();
+  assert.deepEqual(waits, []);
+  for (let k = 0; k < 12; k++) await rl.take();
+  assert.equal(waits.length, 12);
+  assert.ok(waits.every((w) => w === 5000));
+  assert.ok(t <= 60000, `16 calls took ${t} ms`); // burst + perMinute calls in the first minute, no more
+  assert.ok(await rl.take() > 0); // the 17th waits
+  t += 60000; // after a quiet minute the burst allowance is back
+  waits.length = 0;
+  for (let k = 0; k < 4; k++) await rl.take();
+  assert.deepEqual(waits, []);
+});
+
 test('second request is served from the disk cache', async () => {
   const calls = [];
   const f = testFetcher({ calls });

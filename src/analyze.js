@@ -237,7 +237,10 @@ export async function buildDossier(address, fetcher, { asOf } = {}) {
   const say = (...parts) => { if (parts.every((x) => x !== null && x !== undefined)) summary.push(parts); };
   const tokenName = `${name?.value || 'This token'}${symbol?.value ? ` (${symbol.value})` : ''}`;
   if (price && fdv) say(`${tokenName} trades at `, price, ' with a fully diluted valuation of ', fdv, '.');
-  if (liq && liqFdv) say('Its pools hold ', liq, ' in reserves, ', liqFdv, ' of that valuation', ...(deepCount ? [', with ', deepCount, ` pool(s) holding at least $${RULES.minPoolLiquidityUsd / 1000}K.`] : ['.']));
+  if (liq && liqFdv) say('CoinGecko puts its total reserve in pools at ', liq, ', or ', liqFdv, ' of that valuation', ...(deepCount ? ['; ', deepCount, ` pool(s) hold at least $${RULES.minPoolLiquidityUsd / 1000}K.`] : ['.']));
+  // The token-level reserve and the pools' own liquidity are measured differently; say so rather than
+  // let a reader find two "liquidity" figures that disagree.
+  if (liq && listedLiq && listedLiq.value > liq.value * 1.25) say('The listed pools report ', listedLiq, ' of liquidity between them, counting both sides of each pair; the liquidity checks use the lower, token-level figure.');
   if (holders && top10) say('CoinGecko counts ', holders, ' holders; the 10 largest hold ', top10, ' of supply.');
   if (chain?.mintRevoked && chain?.freezeRevoked) {
     const risky = chain.extensions.filter((e) => e.level !== 'info');

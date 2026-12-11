@@ -5,7 +5,7 @@ Every figure is tagged [fact·source]. Sources are listed at the end; quote the 
 
 ## In brief
 
-TwoStrangers (TWO) trades at $0.001151 [F3·S2] with a fully diluted valuation of $1.10M [F4·S2]. Its pools hold $54.1K [F6·S2] in reserves, 4.90% [F8·S2] of that valuation, with 4 [F84·S3] pool(s) holding at least $10K. CoinGecko counts 7,255 [F91·S1] holders; the 10 largest hold 19.2% [F92·S1] of supply. On Solana, the mint authority is revoked [F113·S5] and the freeze authority is revoked [F114·S5]. Its first listed pool opened 2 days [F86·S3] ago; the latest daily close is 59.9% [F123·S4] below the high of the last 3 [F121·S4] daily candles.
+TwoStrangers (TWO) trades at $0.001151 [F3·S2] with a fully diluted valuation of $1.10M [F4·S2]. CoinGecko puts its total reserve in pools at $54.1K [F6·S2], or 4.90% [F8·S2] of that valuation; 4 [F84·S3] pool(s) hold at least $10K. The listed pools report $208.0K [F82·S3] of liquidity between them, counting both sides of each pair; the liquidity checks use the lower, token-level figure. CoinGecko counts 7,255 [F91·S1] holders; the 10 largest hold 19.2% [F92·S1] of supply. On Solana, the mint authority is revoked [F113·S5] and the freeze authority is revoked [F114·S5]. Its first listed pool opened 2 days [F86·S3] ago; the latest daily close is 59.9% [F123·S4] below the high of the last 3 [F121·S4] daily candles.
 
 ## Signals: 0 flag, 4 watch, 3 ok
 
@@ -25,6 +25,7 @@ TwoStrangers (TWO) trades at $0.001151 [F3·S2] with a fully diluted valuation o
 | FDV | $1.10M [F4·S2] |
 | Market cap | $1.10M [F5·S2] |
 | Total reserve in pools (token-level) | $54.1K [F6·S2] |
+| Liquidity in listed pools | $208.0K [F82·S3] |
 | Liquidity as % of FDV | 4.90% [F8·S2] |
 | 24h volume | $3.41M [F7·S2] |
 | 24h volume ÷ liquidity | 63.0× [F9·S2] |

@@ -12,7 +12,15 @@
   .app button,.btn{font:600 14px system-ui,sans-serif;padding:11px 16px;border-radius:8px;border:1px solid #0f5f5c;background:#0f5f5c;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
   .btn.alt{background:#fff;color:#0f5f5c}
   .app button:disabled{opacity:.5;cursor:wait}
-  #log{font:12.5px ui-monospace,Menlo,monospace;color:#6b675c;white-space:pre-wrap;max-height:140px;overflow:auto;margin:8px 0}
+  #log{font:12.5px ui-monospace,Menlo,monospace;color:#6b675c;white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto;margin:8px 0}
+  #how{list-style:none;padding:0;margin:22px 0 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:how}
+  #how li{background:#fffdf8;border:1px solid #e2ddcf;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.5;counter-increment:how}
+  #how li::before{content:counter(how);display:inline-block;font:700 12px ui-monospace,Menlo,monospace;color:#fff;background:#0f5f5c;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;margin-right:8px}
+  #how b{display:inline}#how code{font-size:12.5px}
+  .filelink{color:#0f5f5c;text-decoration:underline;cursor:pointer}
+  .vres h2{font-size:20px}.vres.bad h2{color:#b42318}.vres.good h2{color:#1f7a4a}.vres li{font:13px ui-monospace,Menlo,monospace}
+  #hint{display:none;font-size:14px;color:#6b675c;margin:10px 0 0}
+  @media (max-width:640px){#how{grid-template-columns:1fr}.app form{flex-direction:column}}
   #tools{display:none;gap:8px;flex-wrap:wrap;margin:10px 0 0}
   .lead{max-width:720px;font-size:17px}
   .examples a{margin-right:10px}
@@ -25,12 +33,18 @@
   <h1>Every figure, with its receipt.</h1>
   <p class="lead">Paste a Solana token mint address. Grounded fetches CoinGecko on-chain data and the token's mint account on Solana, runs published checks, and cites the exact API response behind every number.</p>
   <form id="f"><input id="addr" name="address" placeholder="Solana mint address" autocomplete="off" spellcheck="false" required pattern="[1-9A-HJ-NP-Za-km-z]{32,44}"><button id="go">Build report</button></form>
-  <p class="note examples">Try: <a href="?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH">Etchy</a><a href="?address=2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PayPal USD</a><a href="?address=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">Jupiter</a><a href="?scan=trending">Screen trending pools</a></p>
+  <p class="note examples">Try: <a href="?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH">Etchy</a><a href="?address=2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PayPal USD</a><a href="?address=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">Jupiter</a><a href="?scan=trending">Screen trending pools</a> · <label for="vf" class="filelink">Verify a bundle file</label><input type="file" id="vf" accept=".json,application/json" hidden></p>
+  <ol id="how">
+    <li><b>Every figure has a chip</b> like <a class="cite" href="#" onclick="return false">S2</a>. Click it to see the API request, fetch time, SHA-256 and JSON Pointer the number came from.</li>
+    <li><b>Derived figures show their work.</b> Ratios, sums, ages and drawdowns name a fixed formula and the cited facts it used.</li>
+    <li><b>Re-check it yourself.</b> Download the bundle (report plus every raw response) and run <code>grounded verify</code>, or open it here with <i>Verify a bundle file</i>. Change one number and verification fails, naming the figure.</li>
+  </ol>
   <div id="log"></div>
   <div id="tools"><button class="btn" id="dl">Download verifiable bundle (.json)</button><button class="btn alt" id="md">Copy as Markdown</button><a class="btn alt" id="link" href="#">Link to this report</a></div>
+  <p id="hint">Click any <a class="cite" href="#" onclick="return false">S#</a> chip to see the response a figure came from, or open the claims ledger at the bottom of the report.</p>
 </div>
 <div id="out"></div>
-<footer><b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a> · mint accounts via a public Solana RPC node. Uses the keyless public API (about 12 calls a minute), so a report takes 20 to 30 seconds. Verify a downloaded bundle with <code>node bin/grounded.js verify &lt;file&gt;.json</code>. Grounded is an open-source research tool by Cairn Works; it is not financial advice.</footer>
+<footer><b>Powered by <a href="https://www.coingecko.com/en/api?utm_source=grounded&amp;utm_medium=referral">CoinGecko API</a></b> · On-chain data provided by <a href="https://www.geckoterminal.com/?utm_source=grounded&amp;utm_medium=referral">GeckoTerminal</a> · mint accounts via a public Solana RPC node. Uses the keyless public API and stays under its rate limit (at most 10 calls a minute: a burst of four, then one every 10 seconds), so a first report takes a few seconds and back-to-back reports slow down. Verify a downloaded bundle with <code>node bin/grounded.js verify &lt;file&gt;.json</code>. Grounded is an <a href="https://github.com/CairnWorks-1/grounded">open-source</a> research tool by Cairn Works; it is not financial advice. <a href="../docs/">Sample reports</a>.</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

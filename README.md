@@ -6,7 +6,7 @@ Give Grounded a Solana mint address. It pulls CoinGecko's on-chain data (pools, 
 
 It runs as a static web app (no backend), a CLI, and an MCP server, so Claude Desktop, Claude Code or any MCP client can write memos from cited facts using the reader's own model. **No API key is needed** to try it.
 
-**Live demo:** https://cairnworks-1.github.io/grounded/web/ (paste any Solana mint address; a report takes 20 to 30 seconds on the keyless API). Example: [Etchy](https://cairnworks-1.github.io/grounded/web/?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH).
+**Live demo:** https://cairnworks-1.github.io/grounded/web/ (paste any Solana mint address; a first report takes a few seconds on the keyless API). Example: [Etchy](https://cairnworks-1.github.io/grounded/web/?address=GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH).
 
 ![Report: signals with citation chips](docs/screenshots/report.png)
 
@@ -58,9 +58,9 @@ Copy `.env.example` to `.env`. Every setting is optional.
 
 | Setting | Effect |
 | --- | --- |
-| *(nothing)* | Keyless public GeckoTerminal API (CoinGecko's on-chain data), throttled to 12 calls a minute |
+| *(nothing)* | Keyless public GeckoTerminal API (CoinGecko's on-chain data), held to its published limit of 10 calls a minute (a burst of 4, then one every 10 s) |
 | `COINGECKO_DEMO_API_KEY` | Free CoinGecko Demo key on `api.coingecko.com/api/v3/onchain`, 25 calls a minute |
-| `COINGECKO_PRO_API_KEY` | Hackathon Analyst key or any paid plan on `pro-api.coingecko.com/api/v3/onchain`, 250 calls a minute |
+| `COINGECKO_PRO_API_KEY` | Hackathon Analyst key or any paid plan on `pro-api.coingecko.com/api/v3/onchain`, 240 calls a minute |
 | `SOLANA_RPC_URL` | Your own Solana RPC node (a free Helius or QuickNode URL works). Adds an on-chain top-10 token-account check that the public endpoint rate-limits |
 
 The endpoint paths are the same for all three CoinGecko sources, so switching is just a key.
@@ -110,7 +110,7 @@ CoinGecko's on-chain API is the core data source. One report makes four CoinGeck
 
 The screen adds `/networks/solana/trending_pools` or `/networks/solana/new_pools` plus one `/tokens/{address}/info` call per token.
 
-The client throttles itself below each plan's limit (keyless 12 a minute, Demo 25, Pro 250), retries HTTP 429 with backoff and then slows down, and caches every response on disk (`.grounded-cache/`, 2 to 15 minutes depending on the endpoint). Re-opening a report costs no calls, and `--offline` replays from the cache only.
+The client throttles itself within each plan's published limit: a burst of 4 calls after a quiet spell (so a single report does not wait), then a steady rate of 6 a minute keyless, 25 with Demo and 240 with Pro, which keeps any minute at or under 10, 30 and 250 calls. It retries HTTP 429 with backoff, then stops bursting and slows down, and caches every response on disk (`.grounded-cache/`, 2 to 15 minutes depending on the endpoint). Re-opening a report costs no calls, and `--offline` replays from the cache only.
 
 ## How Solana is used
 
@@ -132,7 +132,7 @@ Every on-chain figure is a cited fact like any other, so the Solana RPC response
 - **Signals** cite the facts behind them and print the rule that raised them.
 - **Reproducible.** `grounded rebuild` replays the saved responses through the same analysis code, offline, and checks that every fact and signal comes out identical. A report is a pure function of its evidence. (Rebuild runs today's code, so a bundle made by another version of Grounded may not rebuild identically; `verify` does not depend on the version.)
 - **In brief.** The plain-language summary at the top of each report is assembled from ledger facts only, so each figure in it keeps its citation.
-- **In the browser too.** The web app runs the same analysis code client-side and offers a single-file bundle (report plus every raw response) that `grounded verify`, `rebuild` and `diff` accept.
+- **In the browser too.** The web app runs the same analysis code client-side, re-verifies each report it builds, and offers a single-file bundle (report plus every raw response) that `grounded verify`, `rebuild` and `diff` accept. *Verify a bundle file* on the page runs the same checks in the browser, with no network.
 - **Snapshots you can compare.** `grounded diff old/report.json new/report.json` verifies both bundles, then shows how each key figure and signal moved, so a token can be tracked over time without trusting anyone's screenshots.
 
 ![Claims ledger opened at a derived figure](docs/screenshots/ledger.png)
@@ -182,14 +182,15 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 44 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison, offline rebuilds, and the browser client (Web Crypto hashes, session cache, single-file bundles the CLI verifies).
+`npm test` runs 49 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, the rate limiter's burst and its minute budget, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison, offline rebuilds, and the browser client (Web Crypto hashes, session cache, single-file bundles the CLI verifies, and in-browser verification that catches an edited figure or edited evidence).
 
 ## Limitations
 
 - Holder figures are CoinGecko's. Top holders can include pool vaults, exchanges and burn addresses, and Grounded does not label wallets.
-- The keyless API is slow by design (12 calls a minute here), so a screen of 8 tokens takes about a minute the first time. A free Demo key roughly doubles that budget.
+- The keyless API allows 10 calls a minute, so a single report is quick but a screen of 8 tokens takes about a minute the first time, and back-to-back reports slow down. A free Demo key triples that budget.
 - Very new tokens may have no holder data yet; the report then shows a data gap instead of a zero.
 - Signals cover what the data can show. They say nothing about a team, a product or a price.
+- Verification proves that every figure matches the saved responses. It cannot prove the responses came from CoinGecko, because API responses are not signed. To check that, build a fresh report and compare the two with `grounded diff`.
 
 ## Built for Long Tail
 

@@ -22,7 +22,7 @@ export function renderMarkdown(d, { ledger = true } = {}) {
   const m = d.market, p = d.pools, h = d.holders;
   out.push('', '## Key figures', '', '| Figure | Value |', '| --- | --- |');
   const rows = [
-    ['Price', m.price], ['FDV', m.fdv], ['Market cap', m.mcap], ['Total reserve in pools (token-level)', m.liq], ['Liquidity as % of FDV', m.liqFdv],
+    ['Price', m.price], ['FDV', m.fdv], ['Market cap', m.mcap], ['Total reserve in pools (token-level)', m.liq], ['Liquidity in listed pools', p.listedLiq], ['Liquidity as % of FDV', m.liqFdv],
     ['24h volume', m.vol24], ['24h volume ÷ liquidity', m.turnover], ['Days since first pool', p.age], ['Deepest pool share of liquidity', p.topShare],
     ['Price spread across deep pools', p.spread], ['Holder count', h.holders], ['Top 10 holders', h.top10], ['10 largest token accounts (on-chain)', d.chain?.top10Accounts], ['Developer wallet', h.devPct],
     ['GeckoTerminal score', d.trust.gtScore], ['Mint authority (on-chain)', d.chain?.mintAuth], ['Freeze authority (on-chain)', d.chain?.freezeAuth],

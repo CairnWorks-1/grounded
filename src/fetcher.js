@@ -9,22 +9,9 @@ export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 
 export { redactUrl } from './redact.js';
 import { redactUrl } from './redact.js';
+import { RateLimiter, BURST } from './ratelimit.js';
 
-export class RateLimiter {
-  constructor(perMinute, { now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
-    this.interval = Math.ceil(60000 / perMinute);
-    this.next = 0;
-    this.now = now;
-    this.sleep = sleep;
-  }
-  async take() {
-    const t = this.now();
-    const wait = Math.max(0, this.next - t);
-    this.next = Math.max(t, this.next) + this.interval;
-    if (wait > 0) await this.sleep(wait);
-    return wait;
-  }
-}
+export { RateLimiter, BURST };
 
 export class HttpError extends Error {
   constructor(status, url, body) {
@@ -55,7 +42,7 @@ export class Fetcher {
   }
 
   limiter(key, perMinute) {
-    if (!this.limiters.has(key)) this.limiters.set(key, new RateLimiter(perMinute, { now: this.now, sleep: this.sleep }));
+    if (!this.limiters.has(key)) this.limiters.set(key, new RateLimiter(perMinute, { burst: BURST, now: this.now, sleep: this.sleep }));
     return this.limiters.get(key);
   }
 
@@ -114,6 +101,8 @@ export class Fetcher {
         // Adapt: the server says we are too fast, so space later calls further apart.
         const lim = this.limiter(limiterKey, perMinute);
         lim.interval = Math.min(Math.round(lim.interval * 1.5), 15000);
+        lim.burst = 1;
+        lim.next = this.now(); // the retry waits out the backoff; later calls keep the wider spacing
         this.log(`429 from ${shownUrl}; waiting ${waitMs} ms`);
         await this.sleep(waitMs);
         continue;

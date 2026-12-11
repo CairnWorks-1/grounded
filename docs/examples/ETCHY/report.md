@@ -5,7 +5,7 @@ Every figure is tagged [fact·source]. Sources are listed at the end; quote the 
 
 ## In brief
 
-Etchy (ETCHY) trades at $0.004549 [F3·S2] with a fully diluted valuation of $3.99M [F4·S2]. Its pools hold $156.7K [F6·S2] in reserves, 3.93% [F8·S2] of that valuation, with 4 [F84·S3] pool(s) holding at least $10K. CoinGecko counts 3,918 [F91·S1] holders; the 10 largest hold 46.3% [F92·S1] of supply. On Solana, the mint authority is revoked [F109·S5] and the freeze authority is revoked [F110·S5]. Its first listed pool opened 59 days [F86·S3] ago; the latest daily close is 34.0% [F144·S4] below the high of the last 30 [F142·S4] daily candles.
+Etchy (ETCHY) trades at $0.004549 [F3·S2] with a fully diluted valuation of $3.99M [F4·S2]. CoinGecko puts its total reserve in pools at $156.7K [F6·S2], or 3.93% [F8·S2] of that valuation; 4 [F84·S3] pool(s) hold at least $10K. The listed pools report $476.9K [F82·S3] of liquidity between them, counting both sides of each pair; the liquidity checks use the lower, token-level figure. CoinGecko counts 3,918 [F91·S1] holders; the 10 largest hold 46.3% [F92·S1] of supply. On Solana, the mint authority is revoked [F109·S5] and the freeze authority is revoked [F110·S5]. Its first listed pool opened 59 days [F86·S3] ago; the latest daily close is 34.0% [F144·S4] below the high of the last 30 [F142·S4] daily candles.
 
 ## Signals: 0 flag, 3 watch, 2 ok
 
@@ -23,6 +23,7 @@ Etchy (ETCHY) trades at $0.004549 [F3·S2] with a fully diluted valuation of $3.
 | FDV | $3.99M [F4·S2] |
 | Market cap | $3.99M [F5·S2] |
 | Total reserve in pools (token-level) | $156.7K [F6·S2] |
+| Liquidity in listed pools | $476.9K [F82·S3] |
 | Liquidity as % of FDV | 3.93% [F8·S2] |
 | 24h volume | $1.76M [F7·S2] |
 | 24h volume ÷ liquidity | 11.3× [F9·S2] |

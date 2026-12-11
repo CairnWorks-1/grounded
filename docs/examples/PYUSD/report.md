@@ -5,7 +5,7 @@ Every figure is tagged [fact·source]. Sources are listed at the end; quote the 
 
 ## In brief
 
-PayPal USD (PYUSD) trades at $1.0003 [F3·S2] with a fully diluted valuation of $671.15M [F4·S2]. Its pools hold $15.41M [F6·S2] in reserves, 2.30% [F8·S2] of that valuation, with 6 [F82·S3] pool(s) holding at least $10K. CoinGecko counts 59,276 [F89·S1] holders; the 10 largest hold 83.4% [F90·S1] of supply. On Solana, the mint authority is still set [F114·S5] and the freeze authority is still set [F115·S5]; the mint also carries 4 Token-2022 extension(s) that give someone extra powers. Its first listed pool opened 927 days [F84·S3] ago; the latest daily close is 3.20% [F149·S4] below the high of the last 30 [F147·S4] daily candles.
+PayPal USD (PYUSD) trades at $1.0003 [F3·S2] with a fully diluted valuation of $671.15M [F4·S2]. CoinGecko puts its total reserve in pools at $15.41M [F6·S2], or 2.30% [F8·S2] of that valuation; 6 [F82·S3] pool(s) hold at least $10K. The listed pools report $28.22M [F80·S3] of liquidity between them, counting both sides of each pair; the liquidity checks use the lower, token-level figure. CoinGecko counts 59,276 [F89·S1] holders; the 10 largest hold 83.4% [F90·S1] of supply. On Solana, the mint authority is still set [F114·S5] and the freeze authority is still set [F115·S5]; the mint also carries 4 Token-2022 extension(s) that give someone extra powers. Its first listed pool opened 927 days [F84·S3] ago; the latest daily close is 3.20% [F149·S4] below the high of the last 30 [F147·S4] daily candles.
 
 ## Signals: 4 flag, 5 watch, 0 ok
 
@@ -27,6 +27,7 @@ PayPal USD (PYUSD) trades at $1.0003 [F3·S2] with a fully diluted valuation of 
 | FDV | $671.15M [F4·S2] |
 | Market cap | $2.47B [F5·S2] |
 | Total reserve in pools (token-level) | $15.41M [F6·S2] |
+| Liquidity in listed pools | $28.22M [F80·S3] |
 | Liquidity as % of FDV | 2.30% [F8·S2] |
 | 24h volume | $14.42M [F7·S2] |
 | 24h volume ÷ liquidity | 0.9× [F9·S2] |

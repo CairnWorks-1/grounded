@@ -144,6 +144,19 @@ test('the summary uses only ledger facts for its figures', async () => {
   assert.match(renderMarkdown(d), /## In brief\n\nTwoStrangers \(TWO\) trades at \$[\d.]+ \[F3·S2\]/);
 });
 
+test('the summary names both liquidity figures when CoinGecko\'s token-level reserve and the pools disagree', async () => {
+  const d = await buildDossier(MINT, testFetcher(), { asOf: AS_OF });
+  assert.ok(d.pools.listedLiq.value > d.market.liq.value * 1.25); // true of the recorded fixture
+  const md = renderMarkdown(d);
+  assert.match(md, /CoinGecko puts its total reserve in pools at \$[\d.]+K \[F\d+·S2\]/);
+  assert.match(md, /The listed pools report \$[\d.]+K \[F\d+·S3\] of liquidity between them/);
+  // When the two figures are close, the extra sentence is left out.
+  const token = JSON.parse(fixture('token.json'));
+  token.data.attributes.total_reserve_in_usd = String(d.pools.listedLiq.value);
+  const d2 = await buildDossier(MINT, testFetcher({ overrides: { token: JSON.stringify(token) } }), { asOf: AS_OF });
+  assert.doesNotMatch(renderMarkdown(d2), /The listed pools report/);
+});
+
 test('market cap above FDV is raised as a data mismatch', async () => {
   const token = JSON.parse(fixture('token.json'));
   token.data.attributes.market_cap_usd = String(Number(token.data.attributes.fdv_usd) * 3);

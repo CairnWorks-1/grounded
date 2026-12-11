@@ -3,6 +3,7 @@
 // single-file, verifiable bundle. Used by the static web app in web/.
 import { TTL } from './ttl.js';
 import { redactUrl } from './redact.js';
+import { RateLimiter, BURST } from './ratelimit.js';
 
 export const PUBLIC_GECKOTERMINAL = 'https://api.geckoterminal.com/api/v2';
 // The public mainnet-beta endpoint refuses browser origins; this public node allows CORS.
@@ -19,30 +20,45 @@ const memoryStorage = () => {
 };
 
 export class BrowserFetcher {
-  constructor({ rpcUrl = BROWSER_SOLANA_RPC, fetchImpl = (...a) => globalThis.fetch(...a), storage, now = () => Date.now(), sleep, log = () => {} } = {}) {
-    this.source = { name: 'geckoterminal-public', base: PUBLIC_GECKOTERMINAL, headers: {}, perMinute: 12 };
+  constructor({ rpcUrl = BROWSER_SOLANA_RPC, fetchImpl = (...a) => globalThis.fetch(...a), storage, now = () => Date.now(), sleep, log = () => {}, burst = BURST } = {}) {
+    this.source = { name: 'geckoterminal-public', base: PUBLIC_GECKOTERMINAL, headers: {}, perMinute: 6 }; // + burst of 4: at most 10 calls a minute, the published keyless limit
     this.rpcConf = { url: rpcUrl, isPublic: true, perMinute: 60 };
     this.fetchImpl = fetchImpl;
     this.storage = storage || (typeof sessionStorage !== 'undefined' ? sessionStorage : memoryStorage());
     this.now = now;
     this.sleep = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.log = log;
-    this.next = new Map();
+    this.next = new Map(); // limiter key -> RateLimiter
+    this.burst = burst;
     this.bodies = new Map(); // sha256 -> exact response text
     this.stats = { network: 0, cache: 0, waitedMs: 0, retries: 0 };
   }
 
   async take(key, perMinute) {
-    const interval = Math.ceil(60000 / perMinute);
-    const t = this.now();
-    const at = Math.max(t, this.next.get(key) || 0);
-    this.next.set(key, at + interval);
-    const wait = at - t;
+    // The limiter's schedule is kept in session storage, so following a link to another report
+    // (a new page load) does not reset the budget.
+    const stateKey = `grounded:limiter:${key}`;
+    if (!this.next.has(key)) {
+      const lim = new RateLimiter(perMinute, { burst: this.burst, now: this.now });
+      try { lim.next = Number(JSON.parse(this.storage.getItem(stateKey) || 'null')?.next) || 0; } catch { /* no saved schedule */ }
+      this.next.set(key, lim);
+    }
+    const wait = this.next.get(key).delay();
+    try { this.storage.setItem(stateKey, JSON.stringify({ next: this.next.get(key).next })); } catch { /* storage unavailable */ }
     if (wait > 0) {
       this.log(`waiting ${(wait / 1000).toFixed(1)} s (free-tier rate limit)`);
       this.stats.waitedMs += wait;
       await this.sleep(wait);
     }
+  }
+
+  /** After a 429 (or a blocked request), stop bursting and space calls further apart. */
+  slowDown(key) {
+    const lim = this.next.get(key);
+    if (!lim) return;
+    lim.burst = 1;
+    lim.interval = Math.min(Math.round(lim.interval * 1.5), 15000);
+    lim.next = this.now(); // the retry waits out the backoff; later calls keep the wider spacing
   }
 
   async request({ kind, url, method = 'GET', headers = {}, body, ttl, label, limiterKey, perMinute }) {
@@ -65,6 +81,7 @@ export class BrowserFetcher {
         // A rate-limit (429) reply without CORS headers reaches the page as a bare network error.
         if (attempt >= 4) throw new Error(`${e.message} (${shownUrl}); the free API may be rate limiting, try again in a minute`);
         this.stats.retries++;
+        this.slowDown(limiterKey);
         const waitMs = 2500 * 2 ** (attempt + 1);
         this.log(`request blocked (likely rate limited); retrying in ${waitMs / 1000} s`);
         await this.sleep(waitMs);
@@ -74,6 +91,7 @@ export class BrowserFetcher {
       const text = await res.text();
       if (res.status === 429 && attempt < 4) {
         this.stats.retries++;
+        this.slowDown(limiterKey);
         const waitMs = 2500 * 2 ** (attempt + 1);
         this.log(`rate limited; retrying in ${waitMs / 1000} s`);
         await this.sleep(waitMs);

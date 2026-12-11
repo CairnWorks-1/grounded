@@ -25,7 +25,8 @@ export function loadDotEnv(dir = process.cwd(), env = process.env) {
  * - COINGECKO_DEMO_API_KEY -> api.coingecko.com with the free Demo key
  * - neither                -> the keyless public GeckoTerminal API (CoinGecko's on-chain data)
  * The paths after the base URL are identical for all three.
- * perMinute is set below each plan's published limit to leave headroom.
+ * perMinute is the steady rate. The limiter also allows a burst of 4 calls after a quiet spell, so
+ * perMinute + 4 stays within each plan's published limit (keyless 10 a minute, Demo 30, Pro 250 and up).
  */
 export function onchainSource(env = process.env) {
   if (env.COINGECKO_PRO_API_KEY) {
@@ -34,7 +35,7 @@ export function onchainSource(env = process.env) {
       base: 'https://pro-api.coingecko.com/api/v3/onchain',
       headers: { 'x-cg-pro-api-key': env.COINGECKO_PRO_API_KEY },
       secret: env.COINGECKO_PRO_API_KEY,
-      perMinute: 250,
+      perMinute: 240,
     };
   }
   if (env.COINGECKO_DEMO_API_KEY) {
@@ -51,7 +52,7 @@ export function onchainSource(env = process.env) {
     base: 'https://api.geckoterminal.com/api/v2',
     headers: {},
     secret: null,
-    perMinute: 12,
+    perMinute: 6, // + burst of 4 = at most 10 calls in any minute, the published keyless limit
   };
 }
 
