@@ -2,6 +2,16 @@
 
 Everything left between this folder and a complete entry. All of it needs a person: accounts, the API key form, GitHub, YouTube and the Superteam form. The submission itself must be made by a human (the listing is marked human-only).
 
+## Status (12 Dec 2026, about 02:40 AEDT)
+
+- **Built:** Grounded, a CLI, local web UI and MCP server for cited due-diligence reports on Solana tokens (`report`, `scan`, `verify`, `rebuild`, `diff`, `serve`, `mcp`). Zero dependencies, Node 20+, runs with no API key.
+- **Tests:** 39 passing (`npm test`), offline, against real recorded API responses. A fresh clone was checked: tests pass, the samples verify, and a live report runs with no key.
+- **Video:** `video/grounded-demo.mp4`, 2:30, captioned, recorded from real runs (not in git; upload it).
+- **Ready to paste:** `SUBMISSION.md` (every form field, plus the AI-assistance disclosure).
+- **Not done (needs you):** the Analyst key form (optional), an X handle, creating and pushing the GitHub repo, uploading the video, and submitting the form.
+- **Track:** Analytics, Data & Media. The product is a report people read and share, and the track's lens ("is the insight original and accurate") matches the verifiable-citation angle. The AI Agents track lists this exact due-diligence idea as a starter prompt, so it will be crowded with LLM agents. We have no runtime LLM; the MCP server lets the reader's own Claude use the tool instead.
+- **Honest odds:** perhaps 10 to 20% of a cash place (3 per track), and a somewhat better chance of 4th or 5th (API plan only). In our favour: it works end to end from the README with no key, every figure is checkable, it reads the chain directly, and the docs and tests are thorough. Against us: no hosted live app, a CLI-first experience, and Solana use limited to on-chain data (no wallet or transactions). Entry counts are not public.
+
 ## Deadlines (AEDT)
 
 | When | What |
