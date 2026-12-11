@@ -1,6 +1,6 @@
 # Demo video
 
-`video/grounded-demo.mp4`: about 2 minutes 35 seconds, 1920×1080, captioned, no audio. The file is not in git; upload it to YouTube (see SUBMIT.md).
+`video/grounded-demo.mp4`: about 2 minutes 33 seconds, 1920×1080, captioned, no audio. The file is not in git; upload it to YouTube (see SUBMIT.md).
 
 ## How it was made
 

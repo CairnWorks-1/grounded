@@ -2,11 +2,11 @@
 
 Everything left between this folder and a complete entry. All of it needs a person: accounts, the API key form, GitHub, YouTube and the Superteam form. The submission itself must be made by a human (the listing is marked human-only).
 
-## Status (12 Dec 2026, about 02:40 AEDT)
+## Status (12 Dec 2026, about 02:55 AEDT)
 
 - **Built:** Grounded, a static web app (GitHub Pages, no backend), a CLI and an MCP server for cited due-diligence reports on Solana tokens (`report`, `scan`, `verify`, `rebuild`, `diff`, `web`, `serve`, `mcp`). Zero dependencies, Node 20+, runs with no API key.
-- **Tests:** 43 passing (`npm test`), offline, against real recorded API responses. A fresh clone was checked: tests pass, the samples verify, and a live report runs with no key.
-- **Video:** `video/grounded-demo.mp4`, 2:30, captioned, recorded from real runs (not in git; upload it).
+- **Tests:** 44 passing (`npm test`), offline, against real recorded API responses. A fresh clone was checked: tests pass, the samples verify, and a live report runs with no key.
+- **Video:** `video/grounded-demo.mp4`, 2:33, captioned, recorded from real runs (not in git; upload it).
 - **Ready to paste:** `SUBMISSION.md` (every form field, plus the AI-assistance disclosure).
 - **Not done (needs you):** the Analyst key form (optional), an X handle, creating and pushing the GitHub repo, turning on GitHub Pages, uploading the video, and submitting the form.
 - **Track:** Analytics, Data & Media. The product is a report people read and share, and the track's lens ("is the insight original and accurate") matches the verifiable-citation angle. The AI Agents track lists this exact due-diligence idea as a starter prompt, so it will be crowded with LLM agents. We have no runtime LLM; the MCP server lets the reader's own Claude use the tool instead.
@@ -54,7 +54,6 @@ The form asks for team members' X handles. Use an X account for Cairn Works, not
    git remote add origin https://github.com/CairnWorks-1/grounded.git
    git push -u origin main
    ```
-   If your default branch is `master`, run `git branch -M main` first.
 3. **Turn on the live demo (recommended, 2 minutes):** Settings, Pages, "Deploy from a branch", branch `main`, folder **`/ (root)`**, Save. After a minute or two the web app is at `https://cairnworks-1.github.io/grounded/web/` (the README links to it) and the sample reports at `https://cairnworks-1.github.io/grounded/docs/`. Open the web app, click "Etchy", and check that a report appears within about 30 seconds.
 4. Check in a fresh clone that the quickstart works:
    ```bash
@@ -68,7 +67,7 @@ If you pick a different repository name, update the clone and live-demo URLs in 
 
 ## 4. Upload the video
 
-- File: `video/grounded-demo.mp4` (about 2 minutes 35 seconds, 1920×1080, captioned, no audio). It is kept out of git on purpose; upload the local file.
+- File: `video/grounded-demo.mp4` (about 2 minutes 33 seconds, 1920×1080, captioned, no audio). It is kept out of git on purpose; upload the local file.
 - YouTube, signed in to a Cairn Works channel: visibility **Unlisted** or **Public** (both are "viewable by anyone with the link").
 - Title: `Grounded: cited due diligence for long-tail Solana tokens (Long Tail hackathon)`
 - Description: the one-line pitch from SUBMISSION.md, the GitHub link, and "Powered by CoinGecko API. On-chain data provided by GeckoTerminal. Research tool, not financial advice."

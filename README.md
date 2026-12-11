@@ -182,7 +182,7 @@ docs/examples/         sample report bundles you can verify
 
 ## Tests
 
-`npm test` runs 43 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison, offline rebuilds, and the browser client (Web Crypto hashes, session cache, single-file bundles the CLI verifies).
+`npm test` runs 44 tests with Node's built-in runner, offline, against real API responses recorded from CoinGecko and Solana RPC (`test/fixtures/`). They cover JSON Pointer resolution, formula edge cases, tamper detection (edited figure, edited formula result, edited or missing evidence), caching, offline replay, 429 backoff, key redaction, source selection, mint and Token-2022 parsing, risky-token signals, RPC failure handling, the bundle round trip, MCP protocol handling, the screen, report comparison, offline rebuilds, and the browser client (Web Crypto hashes, session cache, single-file bundles the CLI verifies).
 
 ## Limitations
 
